@@ -60,7 +60,7 @@ paths:
         - lang: shell
           label: 'cURL'
           source: |
-            curl -X POST https://$__X-GITBOOK-PREFILL[visitor.claims.unsigned.region == "eu" ? "send.api.eu.mailtrap.io" : "send.api.mailtrap.io"]__$/api/send \
+            curl -X POST https://$$__X-GITBOOK-PREFILL[visitor.claims.unsigned.region == "eu" ? "send.api.eu.mailtrap.io" : "send.api.mailtrap.io"]__$$/api/send \
               -H 'Authorization: Bearer YOUR_API_KEY' \
               -H 'Content-Type: application/json' \
               -d '{
