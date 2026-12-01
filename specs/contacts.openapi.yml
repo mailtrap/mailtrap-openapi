@@ -100,6 +100,8 @@ tags:
       whole address as saved. Contact emails are saved in lowercase, so give those two a lowercase
       `value`.
 
+      `*`, `?` and `\` in a text `value` are matched literally, not as wildcards.
+
       **Integer and float**
 
       | `operator` | Label | Matches when the value |
