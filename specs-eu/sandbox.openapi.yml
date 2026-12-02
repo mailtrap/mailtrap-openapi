@@ -1,0 +1,2351 @@
+openapi: 3.1.0
+info:
+  description: Test email sending in a safe environment
+  version: 2.0.0
+  title: Email Sandbox
+  contact:
+    name: Mailtrap
+    url: 'https://docs.mailtrap.io'
+    email: support@mailtrap.io
+  license:
+    name: Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
+    url: 'https://creativecommons.org/licenses/by-sa/4.0/'
+security:
+  - HeaderAuth: []
+  - BearerAuth: []
+servers:
+  - description: Mailtrap API
+    url: 'https://eu.mailtrap.io'
+tags:
+  - name: Projects
+    x-page-title: Projects
+    x-page-description: Organize test environments
+    description: Interactions with projects
+
+  - name: Sandboxes
+    x-page-title: Sandboxes
+    x-page-description: Manage test sandboxes
+    description: |
+      Manage Sandboxes for email testing. Capture and inspect emails without delivering them to real recipients. This is ideal for development, staging, and QA environments.
+
+      ### Get your Sandbox ID
+
+      To use the Sandbox API, you need a Sandbox ID. You can get it in one of the following ways.
+      
+      #### Option 1: From the sandbox URL
+      
+      1. Open your Sandbox in Mailtrap.
+      2. Copy the ID from the sandbox URL.
+      
+      Example:
+        - URL: https://eu.mailtrap.io/sandboxes/2564102/settings
+        - Sandbox ID: 2564102
+      
+      #### Option 2: Via the API
+      
+      Use the `Get a list of sandboxes` endpoint to retrieve all Sandboxes in your account.
+
+  - name: Messages
+    x-page-title: Messages
+    x-page-description: Inspect captured emails
+    description: Interactions with messages
+
+  - name: Attachments
+    x-page-title: Attachments
+    x-page-description: Handle email attachments
+    description: Interactions with attachments
+
+paths:
+  '/api/sandboxes':
+    get:
+      summary: Get a list of sandboxes
+      description: Get a list of sandboxes.
+      tags:
+        - Sandboxes
+      responses:
+        '200':
+          $ref: '#/components/responses/SandboxesResponse'
+        '401':
+          $ref: '#/components/responses/UNAUTHENTICATED'
+        '403':
+          $ref: '#/components/responses/PERMISSION_DENIED'
+      x-codeSamples:
+        - lang: shell
+          label: 'cURL'
+          source: |
+            curl -X GET https://eu.mailtrap.io/api/sandboxes \
+              -H 'Authorization: Bearer YOUR_API_KEY'
+      operationId: getSandboxes
+  '/api/projects':
+    post:
+      summary: Create project
+      description: The project name is min 2 characters and max 100 characters long.
+      tags:
+        - Projects
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                project:
+                  type: object
+                  properties:
+                    name:
+                      type: string
+            example:
+              project:
+                name: My New Project
+      responses:
+        '200':
+          $ref: '#/components/responses/ProjectResponse'
+        '401':
+          $ref: '#/components/responses/UNAUTHENTICATED'
+        '403':
+          $ref: '#/components/responses/PERMISSION_DENIED'
+      operationId: createProject
+      x-codeSamples:
+        - lang: shell
+          label: 'cURL'
+          source: |
+            curl -X POST https://eu.mailtrap.io/api/projects \
+              -H 'Authorization: Bearer YOUR_API_KEY' \
+              -H 'Content-Type: application/json' \
+              -d '{
+                "project": {
+                  "name": "My New Project"
+                }
+              }'
+    get:
+      summary: Get a list of projects
+      description: List projects and their sandboxes to which the API token has access.
+      tags:
+        - Projects
+      responses:
+        '200':
+          $ref: '#/components/responses/ProjectsResponse'
+        '401':
+          $ref: '#/components/responses/UNAUTHENTICATED'
+        '403':
+          $ref: '#/components/responses/PERMISSION_DENIED'
+      operationId: getProjects
+      x-codeSamples:
+        - lang: shell
+          label: 'cURL'
+          source: |
+            curl -X GET https://eu.mailtrap.io/api/projects \
+              -H 'Authorization: Bearer YOUR_API_KEY'
+  '/api/projects/{project_id}':
+    get:
+      summary: Get project by ID
+      description: Get the project and its sandboxes.
+      tags:
+        - Projects
+      responses:
+        '200':
+          $ref: '#/components/responses/ProjectResponse'
+        '401':
+          $ref: '#/components/responses/UNAUTHENTICATED'
+        '403':
+          $ref: '#/components/responses/PERMISSION_DENIED'
+        '404':
+          $ref: '#/components/responses/NOT_FOUND'
+      operationId: getProject
+      x-codeSamples:
+        - lang: shell
+          label: 'cURL'
+          source: |
+            curl -X GET https://eu.mailtrap.io/api/projects/{project_id} \
+              -H 'Authorization: Bearer YOUR_API_KEY'
+    patch:
+      summary: Update project
+      description: Update project name. The project name is min 2 characters and max 100 characters long.
+      tags:
+        - Projects
+      x-codeSamples:
+        - lang: shell
+          label: 'cURL'
+          source: |
+            curl -X PATCH https://eu.mailtrap.io/api/projects/{project_id} \
+              -H 'Authorization: Bearer YOUR_API_KEY' \
+              -H 'Content-Type: application/json' \
+              -d '{
+                "project": {
+                  "name": "Updated Project Name"
+                }
+              }'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                project:
+                  type: object
+                  properties:
+                    name:
+                      type: string
+            example:
+              project:
+                name: New Project Name
+      responses:
+        '200':
+          $ref: '#/components/responses/UpdateProjectResponse'
+        '401':
+          $ref: '#/components/responses/UNAUTHENTICATED'
+        '403':
+          $ref: '#/components/responses/PERMISSION_DENIED'
+        '404':
+          $ref: '#/components/responses/NOT_FOUND'
+      operationId: updateProject
+    delete:
+      summary: Delete project
+      description: Delete project and its sandboxes.
+      tags:
+        - Projects
+      x-codeSamples:
+        - lang: shell
+          label: 'cURL'
+          source: |
+            curl -X DELETE https://eu.mailtrap.io/api/projects/{project_id} \
+              -H 'Authorization: Bearer YOUR_API_KEY'
+      responses:
+        '200':
+          description: Returns id of the deleted project.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+              example:
+                id: 4046
+        '401':
+          $ref: '#/components/responses/UNAUTHENTICATED'
+        '403':
+          $ref: '#/components/responses/PERMISSION_DENIED'
+        '404':
+          $ref: '#/components/responses/NOT_FOUND'
+      operationId: deleteProject
+    parameters:
+      - $ref: '#/components/parameters/project_id'
+  '/api/projects/{project_id}/sandboxes':
+    post:
+      summary: Create a sandbox
+      description: Create a sandbox in a project.
+      tags:
+        - Sandboxes
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                sandbox:
+                  type: object
+                  properties:
+                    name:
+                      type: string
+            example:
+              sandbox:
+                name: My new sandbox
+      responses:
+        '200':
+          $ref: '#/components/responses/SandboxResponse'
+        '401':
+          $ref: '#/components/responses/UNAUTHENTICATED'
+        '403':
+          $ref: '#/components/responses/PERMISSION_DENIED'
+        '404':
+          $ref: '#/components/responses/NOT_FOUND'
+      operationId: createSandbox
+      x-codeSamples:
+        - lang: shell
+          label: 'cURL'
+          source: |
+            curl -X POST https://eu.mailtrap.io/api/projects/{project_id}/sandboxes \
+              -H 'Authorization: Bearer YOUR_API_KEY' \
+              -H 'Content-Type: application/json' \
+              -d '{
+                "sandbox": {
+                  "name": "My Test Sandbox"
+                }
+              }'
+    parameters:
+      - $ref: '#/components/parameters/project_id'
+  '/api/sandboxes/{sandbox_id}':
+    get:
+      summary: Get sandbox attributes
+      description: Get sandbox attributes by sandbox id. See the list of attributes in the example
+      tags:
+        - Sandboxes
+      responses:
+        '200':
+          $ref: '#/components/responses/SandboxResponse'
+        '401':
+          $ref: '#/components/responses/UNAUTHENTICATED'
+        '403':
+          $ref: '#/components/responses/PERMISSION_DENIED'
+        '404':
+          $ref: '#/components/responses/NOT_FOUND'
+      x-codeSamples:
+        - lang: shell
+          label: 'cURL'
+          source: |
+            curl -X GET https://eu.mailtrap.io/api/sandboxes/{sandbox_id} \
+              -H 'Authorization: Bearer YOUR_API_KEY'
+      operationId: getSandboxAttributes
+    delete:
+      summary: Delete a sandbox
+      description: Delete a sandbox with all its emails.
+      tags:
+        - Sandboxes
+      responses:
+        '200':
+          $ref: '#/components/responses/SandboxResponse'
+        '401':
+          $ref: '#/components/responses/UNAUTHENTICATED'
+        '403':
+          $ref: '#/components/responses/PERMISSION_DENIED'
+        '404':
+          $ref: '#/components/responses/NOT_FOUND'
+      x-codeSamples:
+        - lang: shell
+          label: 'cURL'
+          source: |
+            curl -X DELETE https://eu.mailtrap.io/api/sandboxes/{sandbox_id} \
+              -H 'Authorization: Bearer YOUR_API_KEY'
+      operationId: deleteSandbox
+    patch:
+      summary: Update a sandbox
+      description: 'Update sandbox name, sandbox email username.'
+      tags:
+        - Sandboxes
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                sandbox:
+                  type: object
+                  properties:
+                    name:
+                      type: string
+                    email_username:
+                      type: string
+            example:
+              sandbox:
+                name: New Sandbox Name
+                email_username: my-username
+      responses:
+        '200':
+          $ref: '#/components/responses/SandboxResponse'
+        '401':
+          $ref: '#/components/responses/UNAUTHENTICATED'
+        '403':
+          $ref: '#/components/responses/PERMISSION_DENIED'
+        '404':
+          $ref: '#/components/responses/NOT_FOUND'
+      x-codeSamples:
+        - lang: shell
+          label: 'cURL'
+          source: |
+            curl -X PATCH https://eu.mailtrap.io/api/sandboxes/{sandbox_id} \
+              -H 'Authorization: Bearer YOUR_API_KEY' \
+              -H 'Content-Type: application/json' \
+              -d '{
+                "sandbox": {
+                  "name": "Updated Sandbox Name",
+                  "email_username": "new-username"
+                }
+              }'
+      operationId: updateSandbox
+    parameters:
+      - $ref: '#/components/parameters/sandbox_id'
+  '/api/sandboxes/{sandbox_id}/clean':
+    patch:
+      summary: Clean sandbox
+      description: Delete all messages (emails) from sandbox.
+      tags:
+        - Sandboxes
+      responses:
+        '200':
+          $ref: '#/components/responses/SandboxResponse'
+        '401':
+          $ref: '#/components/responses/UNAUTHENTICATED'
+        '403':
+          $ref: '#/components/responses/PERMISSION_DENIED'
+        '404':
+          $ref: '#/components/responses/NOT_FOUND'
+      x-codeSamples:
+        - lang: shell
+          label: 'cURL'
+          source: |
+            curl -X PATCH https://eu.mailtrap.io/api/sandboxes/{sandbox_id}/clean \
+              -H 'Authorization: Bearer YOUR_API_KEY'
+      operationId: cleanSandbox
+    parameters:
+      - $ref: '#/components/parameters/sandbox_id'
+  '/api/sandboxes/{sandbox_id}/all_read':
+    patch:
+      summary: Mark as read
+      description: Mark all messages in the sandbox as read.
+      tags:
+        - Sandboxes
+      responses:
+        '200':
+          $ref: '#/components/responses/SandboxResponse'
+        '401':
+          $ref: '#/components/responses/UNAUTHENTICATED'
+        '403':
+          $ref: '#/components/responses/PERMISSION_DENIED'
+        '404':
+          $ref: '#/components/responses/NOT_FOUND'
+      x-codeSamples:
+        - lang: shell
+          label: 'cURL'
+          source: |
+            curl -X PATCH https://eu.mailtrap.io/api/sandboxes/{sandbox_id}/all_read \
+              -H 'Authorization: Bearer YOUR_API_KEY'
+      operationId: markAsReadSandbox
+    parameters:
+      - $ref: '#/components/parameters/sandbox_id'
+  '/api/sandboxes/{sandbox_id}/reset_credentials':
+    patch:
+      summary: Reset credentials
+      description: Reset SMTP credentials of the sandbox.
+      tags:
+        - Sandboxes
+      responses:
+        '200':
+          $ref: '#/components/responses/SandboxResponse'
+        '401':
+          $ref: '#/components/responses/UNAUTHENTICATED'
+        '403':
+          $ref: '#/components/responses/PERMISSION_DENIED'
+        '404':
+          $ref: '#/components/responses/NOT_FOUND'
+      x-codeSamples:
+        - lang: shell
+          label: 'cURL'
+          source: |
+            curl -X PATCH https://eu.mailtrap.io/api/sandboxes/{sandbox_id}/reset_credentials \
+              -H 'Authorization: Bearer YOUR_API_KEY'
+      operationId: resetSandboxCredentials
+    parameters:
+      - $ref: '#/components/parameters/sandbox_id'
+  '/api/sandboxes/{sandbox_id}/toggle_email_username':
+    patch:
+      summary: Enable email address
+      description: Turn the email address of the sandbox on/off.
+      tags:
+        - Sandboxes
+      responses:
+        '200':
+          $ref: '#/components/responses/SandboxResponse'
+        '401':
+          $ref: '#/components/responses/UNAUTHENTICATED'
+        '403':
+          $ref: '#/components/responses/PERMISSION_DENIED'
+        '404':
+          $ref: '#/components/responses/NOT_FOUND'
+      x-codeSamples:
+        - lang: shell
+          label: 'cURL'
+          source: |
+            curl -X PATCH https://eu.mailtrap.io/api/sandboxes/{sandbox_id}/toggle_email_username \
+              -H 'Authorization: Bearer YOUR_API_KEY'
+      operationId: enableSandboxEmailAddresses
+    parameters:
+      - $ref: '#/components/parameters/sandbox_id'
+  '/api/sandboxes/{sandbox_id}/reset_email_username':
+    patch:
+      summary: Reset email address
+      description: Reset username of email address per sandbox.
+      tags:
+        - Sandboxes
+      responses:
+        '200':
+          $ref: '#/components/responses/SandboxResponse'
+        '401':
+          $ref: '#/components/responses/UNAUTHENTICATED'
+        '403':
+          $ref: '#/components/responses/PERMISSION_DENIED'
+        '404':
+          $ref: '#/components/responses/NOT_FOUND'
+      x-codeSamples:
+        - lang: shell
+          label: 'cURL'
+          source: |
+            curl -X PATCH https://eu.mailtrap.io/api/sandboxes/{sandbox_id}/reset_email_username \
+              -H 'Authorization: Bearer YOUR_API_KEY'
+      operationId: resetEmailUserNamePerSandbox
+    parameters:
+      - $ref: '#/components/parameters/sandbox_id'
+  '/api/sandboxes/{sandbox_id}/messages/{message_id}':
+    get:
+      summary: Show email message
+      description: Get email message by ID.
+      tags:
+        - Messages
+      responses:
+        '200':
+          description: Returns email message with its attributes.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SandboxMessage'
+              example:
+                id: 2323
+                sandbox_id: 17002
+                subject: Test email
+                sent_at: '2022-07-01T19:29:59.295Z'
+                from_email: john@mailtrap.io
+                from_name: John
+                to_email: mary@mailtrap.io
+                to_name: Mary
+                email_size: 300
+                is_read: false
+                created_at: '2022-07-01T19:29:59.295Z'
+                updated_at: '2022-07-01T19:29:59.295Z'
+                template_id: 0
+                template_variables: null
+                html_body_size: 150
+                text_body_size: 100
+                human_size: 300 Bytes
+                html_path: /api/accounts/16297/sandboxes/17002/messages/2323/body.html
+                txt_path: /api/accounts/16297/sandboxes/17002/messages/2323/body.txt
+                raw_path: /api/accounts/16297/sandboxes/17002/messages/2323/body.raw
+                download_path: /api/accounts/16297/sandboxes/17002/messages/2323/body.eml
+                html_source_path: /api/accounts/16297/sandboxes/17002/messages/2323/body.htmlsource
+                blacklists_report_info:
+                  result: success
+                  domain: example.com
+                  ip: 23.215.0.138
+                  report: []
+                smtp_information:
+                  ok: true
+                  data:
+                    mail_from_addr: john@mailtrap.io
+                    client_ip: 193.62.62.184
+                    rcpt_to_addrs:
+                      - mary@mailtrap.io
+        '401':
+          $ref: '#/components/responses/UNAUTHENTICATED'
+        '403':
+          description: Returns forbidden error message. Check your permissions.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: string
+                    example: Account access forbidden
+        '404':
+          $ref: '#/components/responses/NOT_FOUND'
+      x-codeSamples:
+        - lang: shell
+          label: 'cURL'
+          source: |
+            curl -X GET https://eu.mailtrap.io/api/sandboxes/{sandbox_id}/messages/{message_id} \
+              -H 'Authorization: Bearer YOUR_API_KEY'
+      operationId: showSandboxEmailMessage
+    patch:
+      summary: Update message
+      description: Update message attributes (right now only the **is_read** attribute is available for modification).
+      tags:
+        - Messages
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                message:
+                  type: object
+                  properties:
+                    is_read:
+                      type: string
+            example:
+              message:
+                is_read: 'false'
+      responses:
+        '200':
+          description: Returns attributes of the updated message.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                  sandbox_id:
+                    type: integer
+                  subject:
+                    type: string
+                  sent_at:
+                    type: string
+                  from_email:
+                    type: string
+                  from_name:
+                    type: string
+                  to_email:
+                    type: string
+                  to_name:
+                    type: string
+                  email_size:
+                    type: integer
+                  is_read:
+                    type: boolean
+                  created_at:
+                    type: string
+                  updated_at:
+                    type: string
+                  html_body_size:
+                    type: integer
+                  text_body_size:
+                    type: integer
+                  human_size:
+                    type: string
+                  html_path:
+                    type: string
+                  txt_path:
+                    type: string
+                  raw_path:
+                    type: string
+                  download_path:
+                    type: string
+                  html_source_path:
+                    type: string
+                  blacklists_report_info:
+                    type: boolean
+                  smtp_information:
+                    type: object
+                    properties:
+                      ok:
+                        type: boolean
+                      data:
+                        type: object
+                        properties:
+                          mail_from_addr:
+                            type: string
+                          client_ip:
+                            type: string
+              example:
+                id: 427
+                sandbox_id: 4324
+                subject: Test email
+                sent_at: '2022-06-02T19:24:08.941Z'
+                from_email: john@mailtrap.io
+                from_name: John
+                to_email: mary@mailtrap.io
+                to_name: Mary
+                email_size: 300
+                is_read: false
+                created_at: '2022-06-02T19:24:08.942Z'
+                updated_at: '2022-06-02T19:24:08.942Z'
+                html_body_size: 150
+                text_body_size: 100
+                human_size: 300 Bytes
+                html_path: /api/accounts/3761/sandboxes/4324/messages/427/body.html
+                txt_path: /api/accounts/3761/sandboxes/4324/messages/427/body.txt
+                raw_path: /api/accounts/3761/sandboxes/4324/messages/427/body.raw
+                download_path: /api/accounts/3761/sandboxes/4324/messages/427/body.eml
+                html_source_path: /api/accounts/3761/sandboxes/4324/messages/427/body.htmlsource
+                blacklists_report_info: false
+                smtp_information:
+                  ok: true
+                  data:
+                    mail_from_addr: john@mailtrap.io
+                    client_ip: 193.62.62.184
+        '401':
+          $ref: '#/components/responses/UNAUTHENTICATED'
+        '403':
+          description: Returns forbidden error message. Check your permissions.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: string
+                    example: Sandbox is not active or you have insufficient permissions
+        '404':
+          $ref: '#/components/responses/NOT_FOUND'
+      x-codeSamples:
+        - lang: shell
+          label: 'cURL'
+          source: |
+            curl -X PATCH https://eu.mailtrap.io/api/sandboxes/{sandbox_id}/messages/{message_id} \
+              -H 'Authorization: Bearer YOUR_API_KEY' \
+              -H 'Content-Type: application/json' \
+              -d '{"message": {"is_read": "true"}}'
+      operationId: updateSandboxEmailMessage
+    delete:
+      summary: Delete message
+      description: Delete message from sandbox.
+      tags:
+        - Messages
+      responses:
+        '200':
+          description: Returns attributes of the deleted message.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                  sandbox_id:
+                    type: integer
+                  subject:
+                    type: string
+                  sent_at:
+                    type: string
+                  from_email:
+                    type: string
+                  from_name:
+                    type: string
+                  to_email:
+                    type: string
+                  to_name:
+                    type: string
+                  email_size:
+                    type: integer
+                  is_read:
+                    type: boolean
+                  created_at:
+                    type: string
+                  updated_at:
+                    type: string
+                  html_body_size:
+                    type: integer
+                  text_body_size:
+                    type: integer
+                  human_size:
+                    type: string
+                  html_path:
+                    type: string
+                  txt_path:
+                    type: string
+                  raw_path:
+                    type: string
+                  download_path:
+                    type: string
+                  html_source_path:
+                    type: string
+                  blacklists_report_info:
+                    type: boolean
+                  smtp_information:
+                    type: object
+                    properties:
+                      ok:
+                        type: boolean
+                      data:
+                        type: object
+                        properties:
+                          mail_from_addr:
+                            type: string
+                          client_ip:
+                            type: string
+              example:
+                id: 433
+                sandbox_id: 4338
+                subject: Test email
+                sent_at: '2022-06-02T19:24:10.746Z'
+                from_email: john@mailtrap.io
+                from_name: John
+                to_email: mary@mailtrap.io
+                to_name: Mary
+                email_size: 300
+                is_read: false
+                created_at: '2022-06-02T19:24:10.747Z'
+                updated_at: '2022-06-02T19:24:10.747Z'
+                html_body_size: 150
+                text_body_size: 100
+                human_size: 300 Bytes
+                html_path: /api/accounts/3775/sandboxes/4338/messages/433/body.html
+                txt_path: /api/accounts/3775/sandboxes/4338/messages/433/body.txt
+                raw_path: /api/accounts/3775/sandboxes/4338/messages/433/body.raw
+                download_path: /api/accounts/3775/sandboxes/4338/messages/433/body.eml
+                html_source_path: /api/accounts/3775/sandboxes/4338/messages/433/body.htmlsource
+                blacklists_report_info: false
+                smtp_information:
+                  ok: true
+                  data:
+                    mail_from_addr: john@mailtrap.io
+                    client_ip: 193.62.62.184
+        '401':
+          $ref: '#/components/responses/UNAUTHENTICATED'
+        '403':
+          $ref: '#/components/responses/PERMISSION_DENIED'
+        '404':
+          $ref: '#/components/responses/NOT_FOUND'
+      x-codeSamples:
+        - lang: shell
+          label: 'cURL'
+          source: |
+            curl -X DELETE https://eu.mailtrap.io/api/sandboxes/{sandbox_id}/messages/{message_id} \
+              -H 'Authorization: Bearer YOUR_API_KEY'
+      operationId: deleteSandboxEmailMessage
+    parameters:
+      - $ref: '#/components/parameters/sandbox_id'
+      - $ref: '#/components/parameters/message_id'
+  '/api/sandboxes/{sandbox_id}/messages':
+    get:
+      summary: Get messages
+      description: Get all messages in the sandbox. The response contains up to 30 messages. Use `last_id` or `page` to retrieve more.
+      tags:
+        - Messages
+      responses:
+        '200':
+          description: lists messages
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SandboxMessage'
+              example:
+                - id: 92
+                  sandbox_id: 342
+                  subject: Test email
+                  sent_at: '2022-08-19T11:34:33.839Z'
+                  from_email: per667son25@feeney.biz
+                  from_name: Ela Marks
+                  to_email: per688son26@donnelly.info
+                  to_name: Edmund Maggio
+                  email_size: 300
+                  is_read: false
+                  created_at: '2022-08-19T11:34:33.841Z'
+                  updated_at: '2022-08-19T11:34:33.841Z'
+                  template_id: 0
+                  template_variables: null
+                  html_body_size: 150
+                  text_body_size: 100
+                  human_size: 300 Bytes
+                  html_path: /api/accounts/336/sandboxes/342/messages/92/body.html
+                  txt_path: /api/accounts/336/sandboxes/342/messages/92/body.txt
+                  raw_path: /api/accounts/336/sandboxes/342/messages/92/body.raw
+                  download_path: /api/accounts/336/sandboxes/342/messages/92/body.eml
+                  html_source_path: /api/accounts/336/sandboxes/342/messages/92/body.htmlsource
+                  blacklists_report_info:
+                    result: pending
+                  smtp_information:
+                    ok: true
+                    data:
+                      mail_from_addr: per667son25@feeney.biz
+                      client_ip: 75.180.183.201
+                      rcpt_to_addrs:
+                        - per688son26@donnelly.info
+        '401':
+          $ref: '#/components/responses/UNAUTHENTICATED'
+        '403':
+          description: Returns forbidden error message. Check your permissions.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: string
+                    example: Account access forbidden
+      operationId: getSandboxEmailMessage
+      x-codeSamples:
+        - lang: shell
+          label: 'cURL'
+          source: |
+            curl -X GET https://eu.mailtrap.io/api/sandboxes/{sandbox_id}/messages \
+              -H 'Authorization: Bearer YOUR_API_KEY'
+      parameters:
+        - schema:
+            type: string
+            example: welcome
+          in: query
+          name: search
+          description: 'Search query string. Matches `subject`, `to_email`,  and `to_name`.'
+        - schema:
+            type: number
+            example: 123
+            minimum: 1
+          in: query
+          name: last_id
+          description: 'If specified, a page of records before `last_id` is  returned. Overrides `page` if both are given.'
+        - schema:
+            type: number
+            example: 5
+            minimum: 1
+          in: query
+          name: page
+          description: Page number for paginated results.
+    parameters:
+      - $ref: '#/components/parameters/sandbox_id'
+  '/api/sandboxes/{sandbox_id}/messages/{message_id}/forward':
+    post:
+      summary: Forward message
+      description: Forward message to an email address. The email address must be confirmed by the recipient in advance.
+      tags:
+        - Messages
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  example: jack@mailtrap.io
+      responses:
+        '200':
+          description: Returns confirmation about forwarding.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+              example:
+                message: Your email message has been successfully forwarded
+        '401':
+          $ref: '#/components/responses/UNAUTHENTICATED'
+        '403':
+          description: Returns forbidden error message. Check your permissions.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: string
+                    example: Account access forbidden
+        '404':
+          $ref: '#/components/responses/NOT_FOUND'
+      x-codeSamples:
+        - lang: shell
+          label: 'cURL'
+          source: |
+            curl -X POST https://eu.mailtrap.io/api/sandboxes/{sandbox_id}/messages/{message_id}/forward \
+              -H 'Authorization: Bearer YOUR_API_KEY' \
+              -H 'Content-Type: application/json' \
+              -d '{"email": "recipient@example.com"}'
+      operationId: forwardSandboxEmailMessage
+    parameters:
+      - $ref: '#/components/parameters/sandbox_id'
+      - $ref: '#/components/parameters/message_id'
+  '/api/sandboxes/{sandbox_id}/messages/{message_id}/spam_report':
+    get:
+      summary: Get message spam score
+      description: Get a brief spam report by message ID.
+      tags:
+        - Messages
+      responses:
+        '200':
+          description: Returns message spam analysis report.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  report:
+                    type: object
+                    properties:
+                      ResponseCode:
+                        type: integer
+                      ResponseMessage:
+                        type: string
+                      ResponseVersion:
+                        type: string
+                      Score:
+                        type: number
+                        format: float
+                      Spam:
+                        type: boolean
+                      Threshold:
+                        type: number
+                        format: float
+                      Details:
+                        type: array
+                        items:
+                          type: object
+                          nullable: true
+                          properties:
+                            Pts:
+                              type: number
+                              format: float
+                            RuleName:
+                              type: string
+                            Description:
+                              type: string
+              example:
+                report:
+                  ResponseCode: 2
+                  ResponseMessage: Not spam
+                  ResponseVersion: '1.2'
+                  Score: 1.2
+                  Spam: false
+                  Threshold: 5
+                  Details:
+                    - Pts: 0
+                      RuleName: HTML_MESSAGE
+                      Description: 'BODY: HTML included in message'
+        '401':
+          $ref: '#/components/responses/UNAUTHENTICATED'
+        '403':
+          description: Returns forbidden error message. Check your permissions.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: string
+                    example: Account access forbidden
+        '404':
+          $ref: '#/components/responses/NOT_FOUND'
+      x-codeSamples:
+        - lang: shell
+          label: 'cURL'
+          source: |
+            curl -X GET https://eu.mailtrap.io/api/sandboxes/{sandbox_id}/messages/{message_id}/spam_report \
+              -H 'Authorization: Bearer YOUR_API_KEY'
+      operationId: getSandboxEmailMessageSpamReport
+    parameters:
+      - $ref: '#/components/parameters/sandbox_id'
+      - $ref: '#/components/parameters/message_id'
+  '/api/sandboxes/{sandbox_id}/messages/{message_id}/analyze':
+    get:
+      summary: Get message HTML analysis
+      description: Get a brief HTML report by message ID.
+      tags:
+        - Messages
+      responses:
+        '200':
+          description: Returns message HTML analysis report.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  report:
+                    type: object
+                    properties:
+                      success:
+                        type: string
+                      errors:
+                        type: array
+                        items:
+                          type: object
+                          nullable: true
+                          properties:
+                            error_line:
+                              type: number
+                            rule_name:
+                              type: string
+                            email_clients:
+                              type: object
+                              properties:
+                                desktop:
+                                  type: array
+                                  items:
+                                    type: string
+                                mobile:
+                                  type: array
+                                  items:
+                                    type: string
+                                web:
+                                  type: array
+                                  items:
+                                    type: string
+              example:
+                report:
+                  status: success
+                  errors:
+                    - error_line: 15
+                      rule_name: style
+                      email_clients:
+                        desktop:
+                          - Notes 6 / 7
+                        mobile:
+                          - Gmail
+                    - error_line: 7
+                      rule_name: display
+                      email_clients:
+                        desktop:
+                          - AOL Desktop
+                          - IBM Notes 9
+                          - Outlook 2000–03
+                          - Outlook 2007–16
+                          - Outlook Express
+                          - Postbox
+                          - Windows 10 Mail
+                          - Windows Live Mail
+                        mobile:
+                          - Android 4.2.2 Mail
+                          - Android 4.4.4 Mail
+                          - BlackBerry
+                          - Gmail Android app IMAP
+                          - Google Inbox Android app
+                          - Windows Phone 8 Mail
+                          - Yahoo! Mail Android app
+                          - Yahoo! Mail iOS app
+                        web:
+                          - Yahoo! Mail
+        '401':
+          $ref: '#/components/responses/UNAUTHENTICATED'
+        '403':
+          description: Returns forbidden error message. Check your permissions.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: string
+                    example: Account access forbidden
+        '404':
+          $ref: '#/components/responses/NOT_FOUND'
+      x-codeSamples:
+        - lang: shell
+          label: 'cURL'
+          source: |
+            curl -X GET https://eu.mailtrap.io/api/sandboxes/{sandbox_id}/messages/{message_id}/analyze \
+              -H 'Authorization: Bearer YOUR_API_KEY'
+      operationId: getSandboxEmailMessageHTMLAnalysis
+    parameters:
+      - $ref: '#/components/parameters/sandbox_id'
+      - $ref: '#/components/parameters/message_id'
+  '/api/sandboxes/{sandbox_id}/messages/{message_id}/body.txt':
+    get:
+      summary: Get text message
+      description: 'Get text email body, if it exists.'
+      tags:
+        - Messages
+      responses:
+        '200':
+          description: Returns message body in txt format.
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: |
+                  Congrats for sending test email with Mailtrap!
+
+                  Inspect it using the tabs above and learn how this email can be improved.
+                  Now send your email using our fake SMTP server and integration of your choice!
+
+                  Good luck! Hope it works.
+        '401':
+          description: Returns unauthorized error message. Check your credentials.
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: '{"error":"Incorrect API token"}'
+        '403':
+          description: Returns forbidden error message. Check your permissions.
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: '{:errors=>"Account access forbidden"}'
+        '404':
+          $ref: '#/components/responses/NOT_FOUND'
+        '409':
+          description: Returns conflict error message. Text body does not exist.
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: Conflict
+      x-codeSamples:
+        - lang: shell
+          label: 'cURL'
+          source: |
+            curl -X GET https://eu.mailtrap.io/api/sandboxes/{sandbox_id}/messages/{message_id}/body.txt \
+              -H 'Authorization: Bearer YOUR_API_KEY'
+      operationId: getSandboxEmailMessageBodyAsTxt
+    parameters:
+      - $ref: '#/components/parameters/sandbox_id'
+      - $ref: '#/components/parameters/message_id'
+  '/api/sandboxes/{sandbox_id}/messages/{message_id}/body.raw':
+    get:
+      summary: Get raw message
+      description: Get raw email body.
+      tags:
+        - Messages
+      responses:
+        '200':
+          description: Returns raw message body.
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: |
+                  From: Magic Elves <from@example.com>
+                  To: Mailtrap Inbox <to@example.com>
+                  Subject: You are awesome!
+                  Content-Type: multipart/alternative; boundary="boundary-string"
+
+                  --boundary-string
+                  Content-Type: text/plain; charset="utf-8"
+                  Content-Transfer-Encoding: quoted-printable
+                  Content-Disposition: inline
+
+                  Congrats for sending test email with Mailtrap!
+
+                  Inspect it using the tabs above and learn how this email can be improved.
+                  Now send your email using our fake SMTP server and integration of your choice!
+
+                  Good luck! Hope it works.
+
+                  --boundary-string
+                  Content-Type: text/html; charset="utf-8"
+                  Content-Transfer-Encoding: quoted-printable
+                  Content-Disposition: inline
+
+                  <!doctype html>
+                  <html>
+                  <head>
+                  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+                  </head>
+                  <body style="font-family: sans-serif;">
+                    <div style="display: block; margin: auto; max-width: 600px;" class="main">
+                      <h1 style="font-size: 18px; font-weight: bold; margin-top: 20px">
+                        Congrats for sending test email with Mailtrap!
+                      </h1>
+                      <p>Inspect it using the tabs you see above and learn how this email can be improved.</p>
+                      <img
+                        alt="Inspect with Tabs"
+                        src="https://assets-examples.mailtrap.io/integration-examples/welcome.png"
+                        style="width: 100%;"
+                      >
+                        <p>Now send your email using our fake SMTP server and integration of your choice!</p>
+                        <p>Good luck! Hope it works.</p>
+                      </div>
+                      <!-- Example of invalid for email html/css, will be detected by Mailtrap: -->
+                      <style>
+                        .main { background-color: white; }
+                        a:hover { border-left-width: 1em; min-height: 2em; }
+                      </style>
+                    </body>
+                  </html>
+
+                  --boundary-string--
+        '401':
+          description: Returns unauthorized error message. Check your credentials.
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: '{"error":"Incorrect API token"}'
+        '403':
+          description: Returns forbidden error message. Check your permissions.
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: '{:errors=>"Account access forbidden"}'
+        '404':
+          $ref: '#/components/responses/NOT_FOUND'
+        '409':
+          description: Returns conflict error message. Raw body does not exist.
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: Conflict
+      x-codeSamples:
+        - lang: shell
+          label: 'cURL'
+          source: |
+            curl -X GET https://eu.mailtrap.io/api/sandboxes/{sandbox_id}/messages/{message_id}/body.raw \
+              -H 'Authorization: Bearer YOUR_API_KEY'
+      operationId: getSandboxEmailMessageBodyAsRaw
+    parameters:
+      - $ref: '#/components/parameters/sandbox_id'
+      - $ref: '#/components/parameters/message_id'
+  '/api/sandboxes/{sandbox_id}/messages/{message_id}/body.htmlsource':
+    get:
+      summary: Get message source
+      description: Get the HTML body of an email as it was sent. Not applicable for plain text emails.
+      tags:
+        - Messages
+      responses:
+        '200':
+          description: Returns the HTML body as it was sent.
+          content:
+            text/html:
+              schema:
+                type: string
+                example: |
+                  <!doctype html>
+                  <html>
+                    <head>
+                      <meta http-equiv="Content-Type"
+                        content="text/html; charset=UTF-8">
+                      <link rel="stylesheet" href="https://example.com/styles.css">
+                      <script src="https://example.com/tracker.js"></script>
+                    </head>
+                    <body style="font-family:
+                      sans-serif;">
+                      <div style="display: block; margin: auto; max-width:
+                        600px;" class="main">
+                        <h1 style="font-size: 18px; font-weight: bold;
+                          margin-top: 20px">Congrats for sending test email with Mailtrap!</h1>
+                        <p>Inspect it using the tabs you see above and learn how this email
+                          can be improved.
+                        </p>
+                        <img alt="Inspect with Tabs" src="https://assets-examples.mailtrap.io/integration-examples/welcome.png"
+                          style="width: 100%;">
+                        <p>Now send your email using our fake SMTP server
+                          and integration of your choice!
+                        </p>
+                        <p><a href="https://example.com/confirm?token=abc&user=1">Confirm your email</a></p>
+                        <p>Good luck! Hope it works.</p>
+                      </div>
+                      <!-- Example of invalid for email html/css, will be detected
+                        by Mailtrap: -->
+                      <style> @import url("https://example.com/theme.css");
+                        .main { background-color: white; } a:hover
+                        { border-left-width: 1em; min-height: 2em; }
+                      </style>
+                    </body>
+                  </html>
+        '401':
+          description: Returns unauthorized error message. Check your credentials.
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: '{"error":"Incorrect API token"}'
+        '403':
+          description: Returns forbidden error message. Check your permissions.
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: '{:errors=>"Account access forbidden"}'
+        '404':
+          $ref: '#/components/responses/NOT_FOUND'
+        '409':
+          description: Returns conflict error message. HTML source does not exist.
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: Conflict
+      x-codeSamples:
+        - lang: shell
+          label: 'cURL'
+          source: |
+            curl -X GET https://eu.mailtrap.io/api/sandboxes/{sandbox_id}/messages/{message_id}/body.htmlsource \
+              -H 'Authorization: Bearer YOUR_API_KEY'
+      operationId: getSandboxEmailMessageBodyAsHtmlSource
+    parameters:
+      - $ref: '#/components/parameters/sandbox_id'
+      - $ref: '#/components/parameters/message_id'
+  '/api/sandboxes/{sandbox_id}/messages/{message_id}/body.html':
+    get:
+      summary: Get HTML message
+      description: |
+        Get the HTML body of an email, sanitized for preview. Not applicable for plain text emails.
+
+        The response is not the email as it was sent. Mailtrap changes it as follows:
+
+        - The response is always a full HTML document with `html`, `head` and `body` elements.
+        - The first element in `head` is a `<meta http-equiv="Content-Security-Policy" content="script-src 'none'">` tag.
+        - Entities such as `&copy;` come back as the character (`©`). `&`, `<`, `>`, non-breaking spaces and quotes in attribute values stay escaped, so a raw `&` in a link URL comes back as `&amp;`.
+        - Scripts and stylesheet links are removed. Stylesheet links to Google Fonts stay.
+        - Each `@import` rule in a `<style>` element is renamed to `@x-import`, so the browser does not load it. An `@import` from Google Fonts stays.
+        - Each `cid:` image reference with a matching attachment points to a Mailtrap attachment URL. A reference without one becomes `data:,`.
+        - Links with a URL get `target="_blank"` and `rel="noopener noreferrer"`. A link with no URL or only a `#fragment` loses its `target`.
+
+        The `X-Blocked-Content` response header lists the content that Mailtrap removed or disabled.
+
+        If Mailtrap cannot sanitize the HTML, the response is still `200`. The body is then a placeholder page, and `X-Blocked-Content` is `unparseable=1`.
+
+        {% hint style="info" %}
+        To get the email as it was sent, use `GET /api/sandboxes/{sandbox_id}/messages/{message_id}/body.htmlsource`. For example, use it to read links in your tests.
+        {% endhint %}
+      tags:
+        - Messages
+      responses:
+        '200':
+          description: Returns the HTML body, sanitized for preview.
+          headers:
+            X-Blocked-Content:
+              description: |
+                The content that Mailtrap removed from the HTML or disabled. The header is absent if nothing was blocked.
+
+                The value is a comma-separated list of `type=count` pairs. The order of the pairs is not fixed. The types are:
+
+                - `script`: a script that loads an external file. Mailtrap also removes inline scripts, but does not count them.
+                - `stylesheet`: a stylesheet link.
+                - `css_import`: an `@import` rule. The count is an upper bound. It includes every disabled `@import`, also one that applies only under a media query, and one that the browser ignores. An `@import` from Google Fonts stays and is not counted.
+                - `unparseable`: Mailtrap could not sanitize the HTML and returned a placeholder page. The value is then always `unparseable=1`.
+                - `truncated`: the HTML was too complex to sanitize in full. The body holds the sanitized first part of it. The count is always `1`.
+              schema:
+                type: string
+                example: stylesheet=1,script=1,css_import=1
+          content:
+            text/html:
+              schema:
+                type: string
+                example: |
+                  <!DOCTYPE html><html><head><meta http-equiv="Content-Security-Policy" content="script-src 'none'">
+                      <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+
+                    </head>
+                    <body style="font-family:
+                      sans-serif;">
+                      <div style="display: block; margin: auto; max-width:
+                        600px;" class="main">
+                        <h1 style="font-size: 18px; font-weight: bold;
+                          margin-top: 20px">Congrats for sending test email with Mailtrap!</h1>
+                        <p>Inspect it using the tabs you see above and learn how this email
+                          can be improved.
+                        </p>
+                        <img alt="Inspect with Tabs" src="https://assets-examples.mailtrap.io/integration-examples/welcome.png" style="width: 100%;">
+                        <p>Now send your email using our fake SMTP server
+                          and integration of your choice!
+                        </p>
+                        <p><a href="https://example.com/confirm?token=abc&amp;user=1" target="_blank" rel="noopener noreferrer">Confirm your email</a></p>
+                        <p>Good luck! Hope it works.</p>
+                      </div>
+                      <!-- Example of invalid for email html/css, will be detected
+                        by Mailtrap: -->
+                      <style> @x-import url("https://example.com/theme.css");
+                        .main { background-color: white; } a:hover
+                        { border-left-width: 1em; min-height: 2em; }
+                      </style>
+
+
+                  </body></html>
+        '401':
+          $ref: '#/components/responses/UNAUTHENTICATED'
+        '403':
+          description: Returns forbidden error message. Check your permissions.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: string
+                    example: Account access forbidden
+        '404':
+          $ref: '#/components/responses/NOT_FOUND'
+        '409':
+          description: Returns conflict error message. HTML source does not exist.
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: Conflict
+        '429':
+          description: Mailtrap is sanitizing too many large HTML bodies at the same time. Retry after the number of seconds in `Retry-After`.
+          headers:
+            Retry-After:
+              description: The number of seconds to wait before you retry.
+              schema:
+                type: integer
+                example: 2
+      x-codeSamples:
+        - lang: shell
+          label: 'cURL'
+          source: |
+            curl -X GET https://eu.mailtrap.io/api/sandboxes/{sandbox_id}/messages/{message_id}/body.html \
+              -H 'Authorization: Bearer YOUR_API_KEY'
+      operationId: getSandboxEmailMessageBodyAsHtml
+    parameters:
+      - $ref: '#/components/parameters/sandbox_id'
+      - $ref: '#/components/parameters/message_id'
+  '/api/sandboxes/{sandbox_id}/messages/{message_id}/body.eml':
+    get:
+      summary: Get message as .eml
+      description: Get email message in .eml format.
+      tags:
+        - Messages
+      responses:
+        '200':
+          description: Returns .eml of the message.
+          content:
+            message/rfc822:
+              schema:
+                type: string
+                format: binary
+                example: |
+                  From: Magic Elves <from@example.com>
+                  To: Mailtrap Inbox <to@example.com>
+                  Subject: You are awesome!
+                  Content-Type: multipart/alternative; boundary="boundary-string"
+
+                  --boundary-string
+                  Content-Type: text/plain; charset="utf-8"
+                  Content-Transfer-Encoding: quoted-printable
+                  Content-Disposition: inline
+
+                  Congrats for sending test email with Mailtrap!
+
+                  Inspect it using the tabs above and learn how this email can be improved.
+                  Now send your email using our fake SMTP server and integration of your choice!
+
+                  Good luck! Hope it works.
+
+                  --boundary-string
+                  Content-Type: text/html; charset="utf-8"
+                  Content-Transfer-Encoding: quoted-printable
+                  Content-Disposition: inline
+
+                  <!doctype html>
+                  <html>
+                  <head>
+                  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+                  </head>
+                  <body style="font-family: sans-serif;">
+                    <div style="display: block; margin: auto; max-width: 600px;" class="main">
+                      <h1 style="font-size: 18px; font-weight: bold; margin-top: 20px">
+                        Congrats for sending test email with Mailtrap!
+                      </h1>
+                      <p>Inspect it using the tabs you see above and learn how this email can be improved.</p>
+                      <img
+                        alt="Inspect with Tabs"
+                        src="https://assets-examples.mailtrap.io/integration-examples/welcome.png"
+                        style="width: 100%;"
+                      >
+                        <p>Now send your email using our fake SMTP server and integration of your choice!</p>
+                        <p>Good luck! Hope it works.</p>
+                      </div>
+                      <!-- Example of invalid for email html/css, will be detected by Mailtrap: -->
+                      <style>
+                        .main { background-color: white; }
+                        a:hover { border-left-width: 1em; min-height: 2em; }
+                      </style>
+                    </body>
+                  </html>
+
+                  --boundary-string--
+        '401':
+          description: Returns unauthorized error message. Check your credentials.
+          content:
+            text/plain:
+              schema:
+                type: string
+              example: '{"error":"Incorrect API token"}'
+        '403':
+          description: Returns forbidden error message. Check your permissions.
+          content:
+            text/plain:
+              schema:
+                type: string
+              example: '{:errors=>"Account access forbidden"}'
+        '404':
+          $ref: '#/components/responses/NOT_FOUND'
+        '409':
+          description: Returns conflict error message. .eml body does not exist.
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: Conflict
+      x-codeSamples:
+        - lang: shell
+          label: 'cURL'
+          source: |
+            curl -X GET https://eu.mailtrap.io/api/sandboxes/{sandbox_id}/messages/{message_id}/body.eml \
+              -H 'Authorization: Bearer YOUR_API_KEY'
+      operationId: getSandboxEmailMessageBodyAsEml
+    parameters:
+      - $ref: '#/components/parameters/sandbox_id'
+      - $ref: '#/components/parameters/message_id'
+  '/api/sandboxes/{sandbox_id}/messages/{message_id}/mail_headers':
+    get:
+      summary: Get mail headers
+      description: Get mail headers of a message
+      tags:
+        - Messages
+      responses:
+        '200':
+          description: Returns mail headers of the message
+          content:
+            application/json:
+              schema:
+                x-examples:
+                  Example 1:
+                    headers:
+                      bcc: john_doe@example.com
+                      cc: john_doe@example.com
+                      from: john_doe@example.com
+                      to: john_doe@example.com
+                      subject: Your Example Order Confirmation
+                type: object
+                properties:
+                  headers:
+                    type: object
+                    description: An object containing key/value pairs of header names and value. The key/value pairs must be strings.
+              examples:
+                Example 1:
+                  value:
+                    headers:
+                      bcc: john_doe@example.com
+                      cc: john_doe@example.com
+                      from: john_doe@example.com
+                      to: john_doe@example.com
+                      subject: Your Example Order Confirmation
+        '401':
+          $ref: '#/components/responses/UNAUTHENTICATED'
+        '403':
+          $ref: '#/components/responses/PERMISSION_DENIED'
+        '404':
+          $ref: '#/components/responses/NOT_FOUND'
+      x-codeSamples:
+        - lang: shell
+          label: 'cURL'
+          source: |
+            curl -X GET https://eu.mailtrap.io/api/sandboxes/{sandbox_id}/messages/{message_id}/mail_headers \
+              -H 'Authorization: Bearer YOUR_API_KEY'
+      operationId: getMailHeadersOfEmailMessage
+    parameters:
+      - $ref: '#/components/parameters/sandbox_id'
+      - $ref: '#/components/parameters/message_id'
+  '/api/sandboxes/{sandbox_id}/messages/{message_id}/attachments':
+    get:
+      summary: Get attachments
+      description: Get message attachments by sandbox_id and message_id.
+      tags:
+        - Attachments
+      parameters:
+        - name: attachment_type
+          description: Attachment type
+          in: query
+          schema:
+            type: string
+          example: inline
+      responses:
+        '200':
+          description: Lists attachments with their details and download paths.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: integer
+                    message_id:
+                      type: integer
+                    filename:
+                      type: string
+                    attachment_type:
+                      type: string
+                    content_type:
+                      type: string
+                    content_id:
+                      type: string
+                      nullable: true
+                    transfer_encoding:
+                      type: string
+                      nullable: true
+                    attachment_size:
+                      type: integer
+                    created_at:
+                      type: string
+                    updated_at:
+                      type: string
+                    attachment_human_size:
+                      type: string
+                    download_path:
+                      type: string
+              example:
+                - id: 67
+                  message_id: 457
+                  filename: test.csv
+                  attachment_type: inline
+                  content_type: plain/text
+                  content_id: null
+                  transfer_encoding: null
+                  attachment_size: 0
+                  created_at: '2022-06-02T19:25:54.827Z'
+                  updated_at: '2022-06-02T19:25:54.827Z'
+                  attachment_human_size: 0 Bytes
+                  download_path: /api/accounts/3831/sandboxes/4394/messages/457/attachments/67/download
+        '401':
+          $ref: '#/components/responses/UNAUTHENTICATED'
+        '403':
+          description: Returns forbidden error message. Check your permissions.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: string
+                    example: Account access forbidden
+        '404':
+          $ref: '#/components/responses/NOT_FOUND'
+      operationId: getSandboxMessageAttachments
+      x-codeSamples:
+        - lang: shell
+          label: 'cURL'
+          source: |
+            curl -X GET https://eu.mailtrap.io/api/sandboxes/{sandbox_id}/messages/{message_id}/attachments \
+              -H 'Authorization: Bearer YOUR_API_KEY'
+    parameters:
+      - $ref: '#/components/parameters/sandbox_id'
+      - $ref: '#/components/parameters/message_id'
+  '/api/sandboxes/{sandbox_id}/messages/{message_id}/attachments/{attachment_id}':
+    get:
+      summary: Get single attachment
+      description: Get message single attachment by id.
+      tags:
+        - Attachments
+      responses:
+        '200':
+          description: Returns attachment details and download path.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                  message_id:
+                    type: integer
+                  filename:
+                    type: string
+                  attachment_type:
+                    type: string
+                  content_type:
+                    type: string
+                  content_id:
+                    type: string
+                    nullable: true
+                  transfer_encoding:
+                    type: string
+                    nullable: true
+                  attachment_size:
+                    type: integer
+                  created_at:
+                    type: string
+                  updated_at:
+                    type: string
+                  attachment_human_size:
+                    type: string
+                  download_path:
+                    type: string
+              example:
+                id: 70
+                message_id: 460
+                filename: test.csv
+                attachment_type: inline
+                content_type: plain/text
+                content_id: null
+                transfer_encoding: null
+                attachment_size: 0
+                created_at: '2022-06-02T19:25:55.687Z'
+                updated_at: '2022-06-02T19:25:55.687Z'
+                attachment_human_size: 0 Bytes
+                download_path: /api/accounts/3838/sandboxes/4401/messages/460/attachments/70/download
+        '401':
+          $ref: '#/components/responses/UNAUTHENTICATED'
+        '403':
+          description: Returns forbidden error message. Check your permissions.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: string
+                    example: Account access forbidden
+        '404':
+          $ref: '#/components/responses/NOT_FOUND'
+      operationId: getSandboxMessageAttachment
+      x-codeSamples:
+        - lang: shell
+          label: 'cURL'
+          source: |
+            curl -X GET https://eu.mailtrap.io/api/sandboxes/{sandbox_id}/messages/{message_id}/attachments/{attachment_id} \
+              -H 'Authorization: Bearer YOUR_API_KEY'
+    parameters:
+      - $ref: '#/components/parameters/sandbox_id'
+      - $ref: '#/components/parameters/message_id'
+      - $ref: '#/components/parameters/attachment_id'
+components:
+  schemas:
+    SandboxMessage:
+      title: Sandbox message
+      type: object
+      description: |
+        Email message captured in a Sandbox. Body URLs are often under `/api/testing_message_parts/...` rather than nested under `/api/accounts/.../messages/...`.
+        `blacklists_report_info` may contain only `result` or the full report. `template_variables` is set when the message was sent from a template.
+      properties:
+        id:
+          type: integer
+        sandbox_id:
+          type: integer
+        subject:
+          type: string
+        sent_at:
+          type: string
+        from_email:
+          type: string
+        from_name:
+          type: string
+        to_email:
+          type: string
+        to_name:
+          type: string
+        email_size:
+          type: integer
+        is_read:
+          type: boolean
+        created_at:
+          type: string
+        updated_at:
+          type: string
+        template_id:
+          type: integer
+        template_variables:
+          type: object
+          nullable: true
+          additionalProperties: true
+        html_body_size:
+          type: integer
+        text_body_size:
+          type: integer
+        human_size:
+          type: string
+        html_path:
+          type: string
+        txt_path:
+          type: string
+        raw_path:
+          type: string
+        download_path:
+          type: string
+        html_source_path:
+          type: string
+        blacklists_report_info:
+          type: object
+          properties:
+            result:
+              type: string
+              enum:
+                - success
+                - pending
+                - error
+            domain:
+              type: string
+            ip:
+              type: string
+            report:
+              type: array
+              items:
+                type: object
+                properties:
+                  name:
+                    type: string
+                  url:
+                    type: string
+                  in_black_list:
+                    type: boolean
+        smtp_information:
+          type: object
+          properties:
+            ok:
+              type: boolean
+            data:
+              type: object
+              properties:
+                mail_from_addr:
+                  type: string
+                client_ip:
+                  type: string
+                rcpt_to_addrs:
+                  type: array
+                  items:
+                    type: string
+    Project:
+      title: Testing Project
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        share_links:
+          type: object
+          properties:
+            admin:
+              type: string
+            viewer:
+              type: string
+        sandboxes:
+          type: array
+          items:
+            nullable: true
+            $ref: '#/components/schemas/TestingSandbox'
+        permissions:
+          type: object
+          properties:
+            can_read:
+              type: boolean
+            can_update:
+              type: boolean
+            can_destroy:
+              type: boolean
+            can_leave:
+              type: boolean
+      example:
+        id: 2388
+        name: My New Project
+        share_links:
+          admin: 'https://localhost/projects/2388/share/QEVuQwEAS-hQfYV1hqw15p7p9VcsuCrASDQUkcuV_N5G-zdVBPrd58V8Ce09AUl-JGFEJsQbt-K6IzRIMhjpU7zxAnIo9QpB8mJwuOqBiottfwdDhgKO-ab7t7WDCyyoGeG5dLK_'
+          viewer: 'https://localhost/projects/2388/share/QEVuQwEAS-hQfYV1hqw15p7p9VcsuCrASDQUkcuV_N5G-zdVBPrd58V8Ce09AUl-JGFEJsQbHDFqI6Mk2wRVlVSxLNMgI-3LnWpSSSyCSbjqkQRAMPVoTPYF7WcXfw4H_CwkAc4e'
+        sandboxes: []
+        permissions:
+          can_read: true
+          can_update: true
+          can_destroy: true
+          can_leave: false
+    NotFoundResponse:
+      title: NotFoundResponse
+      type: object
+      properties:
+        error:
+          type: string
+          description: Error message
+          example: Not Found
+      example:
+        error: Not Found
+    PermissionsDeniedResponse:
+      title: PermissionsDeniedResponse
+      type: object
+      properties:
+        errors:
+          type: string
+          description: Error message
+          example: Account access forbidden
+      example:
+        errors: Account access forbidden
+    TestingSandbox:
+      title: Testing Sandbox
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        username:
+          type: string
+        password:
+          type: string
+          nullable: true
+          description: Password is only available if you have admin permissions for the sandbox.
+        max_size:
+          type: integer
+        status:
+          type: string
+          enum:
+            - active
+            - inactive
+            - pending
+        email_username:
+          type: string
+        email_username_enabled:
+          type: boolean
+        sent_messages_count:
+          type: integer
+        forwarded_messages_count:
+          type: integer
+        used:
+          type: boolean
+        forward_from_email_address:
+          type: string
+        project_id:
+          type: integer
+        domain:
+          type: string
+        pop3_domain:
+          type: string
+        email_domain:
+          type: string
+        api_domain:
+          type: string
+        emails_count:
+          type: integer
+        emails_unread_count:
+          type: integer
+        last_message_sent_at:
+          nullable: true
+          type: string
+        smtp_ports:
+          type: array
+          items:
+            type: integer
+        pop3_ports:
+          type: array
+          items:
+            type: integer
+        max_message_size:
+          type: integer
+        permissions:
+          type: object
+          properties:
+            can_read:
+              type: boolean
+            can_update:
+              type: boolean
+            can_destroy:
+              type: boolean
+            can_leave:
+              type: boolean
+      example:
+        id: 3538
+        name: Admin Sandbox
+        username: b3a87978452ae1
+        password: 6be9fcfc613a7c
+        max_size: 0
+        status: active
+        email_username: b7eae548c3-54c542
+        email_username_enabled: false
+        sent_messages_count: 52
+        forwarded_messages_count: 0
+        used: false
+        forward_from_email_address: a3538-i4088@forward.mailtrap.info
+        project_id: 2293
+        domain: localhost
+        pop3_domain: localhost
+        email_domain: localhost
+        api_domain: localhost
+        emails_count: 0
+        emails_unread_count: 0
+        last_message_sent_at: null
+        smtp_ports:
+          - 25
+          - 465
+          - 587
+          - 2525
+        pop3_ports:
+          - 1100
+          - 9950
+        max_message_size: 5242880
+        permissions:
+          can_read: true
+          can_update: true
+          can_destroy: true
+          can_leave: true
+    UnauthenticatedResponse:
+      title: UnauthenticatedResponse
+      type: object
+      properties:
+        error:
+          type: string
+          description: Error message
+          example: Incorrect API token
+      example:
+        error: Incorrect API token
+  examples:
+    Projects:
+      summary: List of projects
+      value:
+        - id: 2435
+          name: Viewer Project
+          sandboxes: []
+          permissions:
+            can_read: true
+            can_update: false
+            can_destroy: false
+            can_leave: true
+        - id: 2436
+          name: Admin Project
+          share_links:
+            admin: 'https://localhost/projects/2436/share/QEVuQwEAYWN-NIhmrB8qX6ZWzToqdOE9dw1ylIfOQ-_fKwYAD_CCkhRzmAanker219x25PM75TBaHgx1I4dsv058hghY_Ewaa3Vt7ET1aeg3ufVcit919V4baPLzxV9JaRzXWSjK'
+            viewer: 'https://localhost/projects/2436/share/QEVuQwEAYWN-NIhmrB8qX6ZWzToqdOE9dw1ylIfOQ-_fKwYAD_CCkhRzmAanker219x25PM7YSu12_li4QtOGl363syqCpKX7vlXvIub7b_V1BU2qypVHfspL7qfSIja0edd7hSh'
+          sandboxes:
+            - id: 3874
+              name: Admin Sandbox
+              username: f796d276ca4d13
+              password: 293caeb0f100e4
+              max_size: 0
+              status: active
+              email_username: bcf11679c1-ad3171
+              email_username_enabled: false
+              sent_messages_count: 316
+              forwarded_messages_count: 0
+              used: false
+              forward_from_email_address: a3343-i3874@forward.mailtrap.info
+              project_id: 2436
+              domain: localhost
+              pop3_domain: localhost
+              email_domain: localhost
+              emails_count: 0
+              emails_unread_count: 0
+              last_message_sent_at: null
+              smtp_ports:
+                - 25
+                - 465
+                - 587
+                - 2525
+              pop3_ports:
+                - 1100
+                - 9950
+              max_message_size: 5242880
+              permissions:
+                can_read: true
+                can_update: true
+                can_destroy: true
+                can_leave: false
+          permissions:
+            can_read: true
+            can_update: true
+            can_destroy: true
+            can_leave: true
+    Project:
+      summary: Project with sandbox
+      value:
+        id: 2436
+        name: Admin Project
+        share_links:
+          admin: 'https://localhost/projects/2436/share/QEVuQwEAYWN-NIhmrB8qX6ZWzToqdOE9dw1ylIfOQ-_fKwYAD_CCkhRzmAanker219x25PM75TBaHgx1I4dsv058hghY_Ewaa3Vt7ET1aeg3ufVcit919V4baPLzxV9JaRzXWSjK'
+          viewer: 'https://localhost/projects/2436/share/QEVuQwEAYWN-NIhmrB8qX6ZWzToqdOE9dw1ylIfOQ-_fKwYAD_CCkhRzmAanker219x25PM7YSu12_li4QtOGl363syqCpKX7vlXvIub7b_V1BU2qypVHfspL7qfSIja0edd7hSh'
+        sandboxes:
+          - id: 3874
+            name: Admin Sandbox
+            username: f796d276ca4d13
+            password: 293caeb0f100e4
+            max_size: 0
+            status: active
+            email_username: bcf11679c1-ad3171
+            email_username_enabled: false
+            sent_messages_count: 316
+            forwarded_messages_count: 0
+            used: false
+            forward_from_email_address: a3343-i3874@forward.mailtrap.info
+            project_id: 2436
+            domain: localhost
+            pop3_domain: localhost
+            email_domain: localhost
+            emails_count: 0
+            emails_unread_count: 0
+            last_message_sent_at: null
+            smtp_ports:
+              - 25
+              - 465
+              - 587
+              - 2525
+            pop3_ports:
+              - 1100
+              - 9950
+            max_message_size: 5242880
+            permissions:
+              can_read: true
+              can_update: true
+              can_destroy: true
+              can_leave: false
+        permissions:
+          can_read: true
+          can_update: true
+          can_destroy: true
+          can_leave: true
+    Sandboxes:
+      summary: List of sandboxes
+      value:
+        - id: 3538
+          name: Admin Sandbox
+          username: b3a87978452ae1
+          password: 6be9fcfc613a7c
+          max_size: 0
+          status: active
+          email_username: b7eae548c3-54c542
+          email_username_enabled: false
+          sent_messages_count: 52
+          forwarded_messages_count: 0
+          used: false
+          forward_from_email_address: a3538-i4088@forward.mailtrap.info
+          project_id: 2293
+          domain: localhost
+          pop3_domain: localhost
+          email_domain: localhost
+          emails_count: 0
+          emails_unread_count: 0
+          last_message_sent_at: null
+          smtp_ports:
+            - 25
+            - 465
+            - 587
+            - 2525
+          pop3_ports:
+            - 1100
+            - 9950
+          max_message_size: 5242880
+          permissions:
+            can_read: true
+            can_update: true
+            can_destroy: true
+            can_leave: true
+        - id: 4089
+          name: Viewer Sandbox
+          username: 1d0aa0282f7712
+          password: 5667a20f611ae7
+          max_size: 0
+          status: active
+          email_username: f25402f8df-b77899
+          email_username_enabled: false
+          sent_messages_count: 527
+          forwarded_messages_count: 0
+          used: false
+          forward_from_email_address: a3538-i4089@forward.mailtrap.info
+          project_id: 2293
+          domain: localhost
+          pop3_domain: localhost
+          email_domain: localhost
+          emails_count: 0
+          emails_unread_count: 0
+          last_message_sent_at: null
+          smtp_ports:
+            - 25
+            - 465
+            - 587
+            - 2525
+          pop3_ports:
+            - 1100
+            - 9950
+          max_message_size: 5242880
+          permissions:
+            can_read: true
+            can_update: false
+            can_destroy: false
+            can_leave: true
+  securitySchemes:
+    HeaderAuth:
+      type: apiKey
+      description: Pass the API token in the Api-Token
+      in: header
+      name: Api-Token
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  responses:
+    UNAUTHENTICATED:
+      description: Returns unauthorized error message. Check your credentials.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/UnauthenticatedResponse'
+          example:
+            error: Incorrect API token
+    PERMISSION_DENIED:
+      description: Returns forbidden error message. Check your permissions.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/PermissionsDeniedResponse'
+          example:
+            errors: Account access forbidden
+    NOT_FOUND:
+      description: Returns not found error message
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/NotFoundResponse'
+          example:
+            error: Not Found
+    ProjectsResponse:
+      description: |-
+        Lists project attributes and inboxes of this project with their attributes.
+        - **permissions** returns the permissions of the token for the project
+      content:
+        application/json:
+          schema:
+            type: array
+            items:
+              $ref: '#/components/schemas/Project'
+          examples:
+            ProjectsList:
+              $ref: '#/components/examples/Projects'
+    ProjectResponse:
+      description: Returns project details
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Project'
+    UpdateProjectResponse:
+      description: Returns updated project details
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Project'
+          examples:
+            Project:
+              $ref: '#/components/examples/Project'
+    SandboxesResponse:
+      description: |-
+        Returns the list of sandboxes in the account to which the API token has access.
+        - **permissions** returns the permissions of the token for the sandbox.
+      content:
+        application/json:
+          schema:
+            type: array
+            items:
+              $ref: '#/components/schemas/TestingSandbox'
+          examples:
+            SandboxesList:
+              $ref: '#/components/examples/Sandboxes'
+    SandboxResponse:
+      description: |-
+        Returns attributes of the sandbox.
+        - **permissions** returns the permissions of the token for the sandbox.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/TestingSandbox'
+  parameters:
+    sandbox_id:
+      description: Unique sandbox ID
+      name: sandbox_id
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+        minimum: 1
+        example: 4015
+    message_id:
+      description: Unique message ID
+      name: message_id
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+        minimum: 1
+        example: 427
+    attachment_id:
+      name: attachment_id
+      description: Unique attachment ID
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+        minimum: 1
+        example: 1591
+    project_id:
+      name: project_id
+      description: Unique project ID
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+        minimum: 1
+        example: 4032
