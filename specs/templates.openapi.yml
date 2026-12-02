@@ -15,7 +15,15 @@ info:
 
 servers:
   - description: Mailtrap API
-    url: 'https://mailtrap.io'
+    url: 'https://{host}'
+    variables:
+      host:
+        description: API host of your account's region (Global or EU)
+        default: mailtrap.io
+        enum:
+          - mailtrap.io
+          - eu.mailtrap.io
+        x-gitbook-prefill: '{{ visitor.claims.unsigned.region == "eu" ? "eu.mailtrap.io" : "mailtrap.io" }}'
 
 security:
   - HeaderAuth: []
@@ -47,6 +55,7 @@ paths:
         - lang: shell
           label: 'cURL'
           source: |
+            # EU accounts: use eu.mailtrap.io
             curl -X GET "https://mailtrap.io/api/email_templates" \
               -H "Api-Token: YOUR_API_KEY"
         - lang: javascript
@@ -169,6 +178,7 @@ paths:
         - lang: shell
           label: 'cURL'
           source: |
+            # EU accounts: use eu.mailtrap.io
             curl -X POST "https://mailtrap.io/api/email_templates" \
               -H "Api-Token: YOUR_API_KEY" \
               -H "Content-Type: application/json" \
@@ -394,6 +404,7 @@ paths:
         - lang: shell
           label: 'cURL'
           source: |
+            # EU accounts: use eu.mailtrap.io
             curl -X GET "https://mailtrap.io/api/email_templates/{email_template_id}" \
               -H "Api-Token: YOUR_API_KEY"
         - lang: javascript
@@ -527,6 +538,7 @@ paths:
         - lang: shell
           label: 'cURL'
           source: |
+            # EU accounts: use eu.mailtrap.io
             curl -X PATCH "https://mailtrap.io/api/email_templates/{email_template_id}" \
               -H "Api-Token: YOUR_API_KEY" \
               -H "Content-Type: application/json" \
@@ -707,6 +719,7 @@ paths:
         - lang: shell
           label: 'cURL'
           source: |
+            # EU accounts: use eu.mailtrap.io
             curl -X DELETE "https://mailtrap.io/api/email_templates/{email_template_id}" \
               -H "Api-Token: YOUR_API_KEY"
         - lang: javascript
@@ -860,6 +873,7 @@ paths:
         - lang: shell
           label: 'cURL'
           source: |
+            # EU accounts: use eu.mailtrap.io
             curl -X GET "https://mailtrap.io/api/templates?per_page=50&token=1" \
               -H "Api-Token: YOUR_API_KEY"
         - lang: javascript
@@ -1033,6 +1047,7 @@ paths:
         - lang: shell
           label: 'cURL'
           source: |
+            # EU accounts: use eu.mailtrap.io
             curl -X POST "https://mailtrap.io/api/templates" \
               -H "Api-Token: YOUR_API_KEY" \
               -H "Content-Type: application/json" \
@@ -1252,6 +1267,7 @@ paths:
         - lang: shell
           label: 'cURL'
           source: |
+            # EU accounts: use eu.mailtrap.io
             curl -X GET "https://mailtrap.io/api/templates/{template_id}" \
               -H "Api-Token: YOUR_API_KEY"
         - lang: javascript
@@ -1396,6 +1412,7 @@ paths:
         - lang: shell
           label: 'cURL'
           source: |
+            # EU accounts: use eu.mailtrap.io
             curl -X PATCH "https://mailtrap.io/api/templates/{template_id}" \
               -H "Api-Token: YOUR_API_KEY" \
               -H "Content-Type: application/json" \
@@ -1597,6 +1614,7 @@ paths:
         - lang: shell
           label: 'cURL'
           source: |
+            # EU accounts: use eu.mailtrap.io
             curl -X DELETE "https://mailtrap.io/api/templates/{template_id}" \
               -H "Api-Token: YOUR_API_KEY"
         - lang: javascript

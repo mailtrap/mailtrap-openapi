@@ -18,7 +18,15 @@ servers:
   - description: |
       Transactional Stream. Use a normal HTTP client `User-Agent` (as typical browsers and `curl` do); bare
       requests without one may be blocked by edge protection.
-    url: 'https://send.api.mailtrap.io'
+    url: 'https://{host}'
+    variables:
+      host:
+        description: API host of your account's region (Global or EU)
+        default: send.api.mailtrap.io
+        enum:
+          - send.api.mailtrap.io
+          - send.api.eu.mailtrap.io
+        x-gitbook-prefill: '{{ visitor.claims.unsigned.region == "eu" ? "send.api.eu.mailtrap.io" : "send.api.mailtrap.io" }}'
 
 security:
   - HeaderAuth: []
@@ -55,6 +63,7 @@ paths:
         - lang: shell
           label: 'cURL'
           source: |
+            # EU accounts: use send.api.eu.mailtrap.io
             curl -X POST https://send.api.mailtrap.io/api/send \
               -H 'Authorization: Bearer YOUR_API_KEY' \
               -H 'Content-Type: application/json' \
@@ -263,6 +272,7 @@ paths:
         - lang: shell
           label: 'cURL'
           source: |
+            # EU accounts: use send.api.eu.mailtrap.io
             curl -X POST https://send.api.mailtrap.io/api/batch \
               -H 'Authorization: Bearer YOUR_API_KEY' \
               -H 'Content-Type: application/json' \

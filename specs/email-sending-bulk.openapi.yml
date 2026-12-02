@@ -18,7 +18,15 @@ servers:
   - description: |
       Bulk Stream. Use a normal HTTP client `User-Agent` (as typical browsers and `curl` do); bare
       requests without one may be blocked by edge protection.
-    url: 'https://bulk.api.mailtrap.io'
+    url: 'https://{host}'
+    variables:
+      host:
+        description: API host of your account's region (Global or EU)
+        default: bulk.api.mailtrap.io
+        enum:
+          - bulk.api.mailtrap.io
+          - bulk.api.eu.mailtrap.io
+        x-gitbook-prefill: '{{ visitor.claims.unsigned.region == "eu" ? "bulk.api.eu.mailtrap.io" : "bulk.api.mailtrap.io" }}'
 
 security:
   - HeaderAuth: []
@@ -54,6 +62,7 @@ paths:
         - lang: shell
           label: 'cURL'
           source: |
+            # EU accounts: use bulk.api.eu.mailtrap.io
             curl -X POST https://bulk.api.mailtrap.io/api/send \
               -H 'Authorization: Bearer YOUR_API_KEY' \
               -H 'Content-Type: application/json' \
@@ -289,6 +298,7 @@ paths:
         - lang: shell
           label: 'cURL'
           source: |
+            # EU accounts: use bulk.api.eu.mailtrap.io
             curl -X POST https://bulk.api.mailtrap.io/api/batch \
               -H 'Authorization: Bearer YOUR_API_KEY' \
               -H 'Content-Type: application/json' \

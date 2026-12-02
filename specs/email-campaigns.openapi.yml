@@ -15,7 +15,15 @@ security:
   - BearerAuth: []
 servers:
   - description: Mailtrap API
-    url: "https://mailtrap.io"
+    url: 'https://{host}'
+    variables:
+      host:
+        description: API host of your account's region (Global or EU)
+        default: mailtrap.io
+        enum:
+          - mailtrap.io
+          - eu.mailtrap.io
+        x-gitbook-prefill: '{{ visitor.claims.unsigned.region == "eu" ? "eu.mailtrap.io" : "mailtrap.io" }}'
 tags:
   - name: Email Campaigns
     x-page-title: Email Campaigns
@@ -61,6 +69,7 @@ paths:
         - lang: shell
           label: "cURL"
           source: |
+            # EU accounts: use eu.mailtrap.io
             curl -X GET "https://mailtrap.io/api/email_campaigns?per_page=50&token=1" \
               -H 'Api-Token: YOUR_API_KEY'
         - lang: javascript
@@ -222,6 +231,7 @@ paths:
         - lang: shell
           label: "cURL — create a draft"
           source: |
+            # EU accounts: use eu.mailtrap.io
             curl -X POST "https://mailtrap.io/api/email_campaigns" \
               -H 'Api-Token: YOUR_API_KEY' \
               -H 'Content-Type: application/json' \
@@ -470,6 +480,7 @@ paths:
         - lang: shell
           label: "cURL"
           source: |
+            # EU accounts: use eu.mailtrap.io
             curl -X GET "https://mailtrap.io/api/email_campaigns/4567" \
               -H 'Api-Token: YOUR_API_KEY'
         - lang: javascript
@@ -616,6 +627,7 @@ paths:
         - lang: shell
           label: "cURL — edit a draft (subject + design)"
           source: |
+            # EU accounts: use eu.mailtrap.io
             curl -X PATCH "https://mailtrap.io/api/email_campaigns/4567" \
               -H 'Api-Token: YOUR_API_KEY' \
               -H 'Content-Type: application/json' \
@@ -861,6 +873,7 @@ paths:
         - lang: shell
           label: "cURL"
           source: |
+            # EU accounts: use eu.mailtrap.io
             curl -X DELETE "https://mailtrap.io/api/email_campaigns/4567" \
               -H 'Api-Token: YOUR_API_KEY'
         - lang: javascript
@@ -999,6 +1012,7 @@ paths:
         - lang: shell
           label: "cURL"
           source: |
+            # EU accounts: use eu.mailtrap.io
             curl -X POST "https://mailtrap.io/api/email_campaigns/4567/start" \
               -H 'Api-Token: YOUR_API_KEY'
         - lang: javascript
@@ -1144,6 +1158,7 @@ paths:
         - lang: shell
           label: "cURL"
           source: |
+            # EU accounts: use eu.mailtrap.io
             # Must be at least 5 minutes ahead and no more than 1 month ahead.
             DATETIME=$(date -u -d '+1 day' +%Y-%m-%dT%H:%M:%S.000Z 2>/dev/null || date -u -v+1d +%Y-%m-%dT%H:%M:%S.000Z)
 
@@ -1315,6 +1330,7 @@ paths:
         - lang: shell
           label: "cURL"
           source: |
+            # EU accounts: use eu.mailtrap.io
             curl -X POST "https://mailtrap.io/api/email_campaigns/4567/cancel" \
               -H 'Api-Token: YOUR_API_KEY'
         - lang: javascript
@@ -1448,6 +1464,7 @@ paths:
         - lang: shell
           label: "cURL"
           source: |
+            # EU accounts: use eu.mailtrap.io
             curl -X POST "https://mailtrap.io/api/email_campaigns/4567/terminate" \
               -H 'Api-Token: YOUR_API_KEY'
         - lang: javascript
@@ -1580,6 +1597,7 @@ paths:
         - lang: shell
           label: "cURL"
           source: |
+            # EU accounts: use eu.mailtrap.io
             curl -X POST "https://mailtrap.io/api/email_campaigns/4567/reset" \
               -H 'Api-Token: YOUR_API_KEY'
         - lang: javascript
@@ -1720,6 +1738,7 @@ paths:
         - lang: shell
           label: "cURL"
           source: |
+            # EU accounts: use eu.mailtrap.io
             curl -X GET "https://mailtrap.io/api/email_campaigns/4567/stats?start_date=2026-05-01&end_date=2026-05-31" \
               -H 'Api-Token: YOUR_API_KEY'
         - lang: javascript
@@ -1892,6 +1911,7 @@ paths:
         - lang: shell
           label: "cURL"
           source: |
+            # EU accounts: use eu.mailtrap.io
             # From 30 days ago through today, campaigns only.
             START_DATE=$(date -u -d '-30 days' +%F 2>/dev/null || date -u -v-30d +%F)
             END_DATE=$(date -u +%F)

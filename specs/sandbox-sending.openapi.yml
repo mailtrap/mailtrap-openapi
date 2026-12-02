@@ -18,7 +18,15 @@ servers:
       Mailtrap Sandbox Send API. Error bodies use `success: false` and an `errors` array (same family as
       `send.api` / `bulk.api`), not the `mailtrap.io` account shape (`error` / string `errors`).
       Use a normal HTTP client `User-Agent` (e.g. `curl`); bare requests may be blocked by edge protection.
-    url: 'https://sandbox.api.mailtrap.io'
+    url: 'https://{host}'
+    variables:
+      host:
+        description: API host of your account's region (Global or EU)
+        default: sandbox.api.mailtrap.io
+        enum:
+          - sandbox.api.mailtrap.io
+          - sandbox.api.eu.mailtrap.io
+        x-gitbook-prefill: '{{ visitor.claims.unsigned.region == "eu" ? "sandbox.api.eu.mailtrap.io" : "sandbox.api.mailtrap.io" }}'
 tags:
   - name: Test Emails
     x-page-title: Send Test Emails
@@ -36,6 +44,7 @@ paths:
         - lang: shell
           label: 'cURL'
           source: |
+            # EU accounts: use sandbox.api.eu.mailtrap.io
             curl -X POST https://sandbox.api.mailtrap.io/api/send/{sandbox_id} \
               -H 'Authorization: Bearer YOUR_API_KEY' \
               -H 'Content-Type: application/json' \
@@ -292,6 +301,7 @@ paths:
         - lang: shell
           label: 'cURL'
           source: |
+            # EU accounts: use sandbox.api.eu.mailtrap.io
             curl -X POST https://sandbox.api.mailtrap.io/api/batch/{sandbox_id} \
               -H 'Authorization: Bearer YOUR_API_KEY' \
               -H 'Content-Type: application/json' \

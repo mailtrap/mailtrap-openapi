@@ -22,7 +22,15 @@ info:
 
 servers:
   - description: Mailtrap API
-    url: "https://mailtrap.io"
+    url: 'https://{host}'
+    variables:
+      host:
+        description: API host of your account's region (Global or EU)
+        default: mailtrap.io
+        enum:
+          - mailtrap.io
+          - eu.mailtrap.io
+        x-gitbook-prefill: '{{ visitor.claims.unsigned.region == "eu" ? "eu.mailtrap.io" : "mailtrap.io" }}'
 
 security:
   - HeaderAuth: []
@@ -93,6 +101,7 @@ paths:
         - lang: shell
           label: "cURL"
           source: |
+            # EU accounts: use eu.mailtrap.io
             curl -X GET https://mailtrap.io/api/inbound/folders \
               -H 'Authorization: Bearer YOUR_API_KEY'
         - lang: javascript
@@ -185,6 +194,7 @@ paths:
         - lang: shell
           label: "cURL"
           source: |
+            # EU accounts: use eu.mailtrap.io
             curl -X POST https://mailtrap.io/api/inbound/folders \
               -H 'Authorization: Bearer YOUR_API_KEY' \
               -H 'Content-Type: application/json' \
@@ -294,6 +304,7 @@ paths:
         - lang: shell
           label: "cURL"
           source: |
+            # EU accounts: use eu.mailtrap.io
             curl -X GET https://mailtrap.io/api/inbound/folders/{folder_id} \
               -H 'Authorization: Bearer YOUR_API_KEY'
         - lang: javascript
@@ -389,6 +400,7 @@ paths:
         - lang: shell
           label: "cURL"
           source: |
+            # EU accounts: use eu.mailtrap.io
             curl -X PATCH https://mailtrap.io/api/inbound/folders/{folder_id} \
               -H 'Authorization: Bearer YOUR_API_KEY' \
               -H 'Content-Type: application/json' \
@@ -504,6 +516,7 @@ paths:
         - lang: shell
           label: "cURL"
           source: |
+            # EU accounts: use eu.mailtrap.io
             curl -X DELETE https://mailtrap.io/api/inbound/folders/{folder_id} \
               -H 'Authorization: Bearer YOUR_API_KEY'
         - lang: javascript
@@ -594,6 +607,7 @@ paths:
         - lang: shell
           label: "cURL"
           source: |
+            # EU accounts: use eu.mailtrap.io
             curl -X GET https://mailtrap.io/api/inbound/folders/{folder_id}/inboxes \
               -H 'Authorization: Bearer YOUR_API_KEY'
         - lang: javascript
@@ -711,6 +725,7 @@ paths:
         - lang: shell
           label: "cURL"
           source: |
+            # EU accounts: use eu.mailtrap.io
             curl -X POST https://mailtrap.io/api/inbound/folders/{folder_id}/inboxes \
               -H 'Authorization: Bearer YOUR_API_KEY' \
               -H 'Content-Type: application/json' \
@@ -876,6 +891,7 @@ paths:
         - lang: shell
           label: "cURL"
           source: |
+            # EU accounts: use eu.mailtrap.io
             curl -X GET https://mailtrap.io/api/inbound/folders/{folder_id}/inboxes/{inbox_id} \
               -H 'Authorization: Bearer YOUR_API_KEY'
         - lang: javascript
@@ -980,6 +996,7 @@ paths:
         - lang: shell
           label: "cURL"
           source: |
+            # EU accounts: use eu.mailtrap.io
             curl -X PATCH https://mailtrap.io/api/inbound/folders/{folder_id}/inboxes/{inbox_id} \
               -H 'Authorization: Bearer YOUR_API_KEY' \
               -H 'Content-Type: application/json' \
@@ -1100,6 +1117,7 @@ paths:
         - lang: shell
           label: "cURL"
           source: |
+            # EU accounts: use eu.mailtrap.io
             curl -X DELETE https://mailtrap.io/api/inbound/folders/{folder_id}/inboxes/{inbox_id} \
               -H 'Authorization: Bearer YOUR_API_KEY'
         - lang: javascript
@@ -1211,6 +1229,7 @@ paths:
         - lang: shell
           label: "cURL"
           source: |
+            # EU accounts: use eu.mailtrap.io
             curl -X GET 'https://mailtrap.io/api/inbound/inboxes/{inbox_id}/messages' \
               -H 'Authorization: Bearer YOUR_API_KEY'
         - lang: javascript
@@ -1364,6 +1383,7 @@ paths:
         - lang: shell
           label: "cURL"
           source: |
+            # EU accounts: use eu.mailtrap.io
             curl -X GET https://mailtrap.io/api/inbound/inboxes/{inbox_id}/messages/{id} \
               -H 'Authorization: Bearer YOUR_API_KEY'
         - lang: javascript
@@ -1468,6 +1488,7 @@ paths:
         - lang: shell
           label: "cURL"
           source: |
+            # EU accounts: use eu.mailtrap.io
             curl -X DELETE https://mailtrap.io/api/inbound/inboxes/{inbox_id}/messages/{id} \
               -H 'Authorization: Bearer YOUR_API_KEY'
         - lang: javascript
@@ -1587,6 +1608,7 @@ paths:
         - lang: shell
           label: "cURL"
           source: |
+            # EU accounts: use eu.mailtrap.io
             curl -X POST https://mailtrap.io/api/inbound/inboxes/{inbox_id}/messages/{id}/reply \
               -H 'Authorization: Bearer YOUR_API_KEY' \
               -H 'Content-Type: application/json' \
@@ -1741,6 +1763,7 @@ paths:
         - lang: shell
           label: "cURL"
           source: |
+            # EU accounts: use eu.mailtrap.io
             curl -X POST https://mailtrap.io/api/inbound/inboxes/{inbox_id}/messages/{id}/reply_all \
               -H 'Authorization: Bearer YOUR_API_KEY' \
               -H 'Content-Type: application/json' \
@@ -1888,6 +1911,7 @@ paths:
         - lang: shell
           label: "cURL"
           source: |
+            # EU accounts: use eu.mailtrap.io
             curl -X POST https://mailtrap.io/api/inbound/inboxes/{inbox_id}/messages/{id}/forward \
               -H 'Authorization: Bearer YOUR_API_KEY' \
               -H 'Content-Type: application/json' \
@@ -2067,6 +2091,7 @@ paths:
         - lang: shell
           label: "cURL"
           source: |
+            # EU accounts: use eu.mailtrap.io
             curl -X GET 'https://mailtrap.io/api/inbound/inboxes/{inbox_id}/threads' \
               -H 'Authorization: Bearer YOUR_API_KEY'
         - lang: javascript
@@ -2241,6 +2266,7 @@ paths:
         - lang: shell
           label: "cURL"
           source: |
+            # EU accounts: use eu.mailtrap.io
             curl -X GET https://mailtrap.io/api/inbound/inboxes/{inbox_id}/threads/{id} \
               -H 'Authorization: Bearer YOUR_API_KEY'
         - lang: javascript
@@ -2436,6 +2462,7 @@ paths:
         - lang: shell
           label: "cURL"
           source: |
+            # EU accounts: use eu.mailtrap.io
             curl -X DELETE https://mailtrap.io/api/inbound/inboxes/{inbox_id}/threads/{id} \
               -H 'Authorization: Bearer YOUR_API_KEY'
         - lang: javascript
@@ -2531,6 +2558,7 @@ paths:
         - lang: shell
           label: "cURL"
           source: |
+            # EU accounts: use eu.mailtrap.io
             curl -X GET https://mailtrap.io/api/inbound/inboxes/{inbox_id}/forward_rules \
               -H 'Authorization: Bearer YOUR_API_KEY'
         - lang: javascript
@@ -2652,6 +2680,7 @@ paths:
         - lang: shell
           label: "cURL"
           source: |
+            # EU accounts: use eu.mailtrap.io
             curl -X POST https://mailtrap.io/api/inbound/inboxes/{inbox_id}/forward_rules \
               -H 'Authorization: Bearer YOUR_API_KEY' \
               -H 'Content-Type: application/json' \
@@ -2858,6 +2887,7 @@ paths:
         - lang: shell
           label: "cURL"
           source: |
+            # EU accounts: use eu.mailtrap.io
             curl -X GET https://mailtrap.io/api/inbound/inboxes/{inbox_id}/forward_rules/{id} \
               -H 'Authorization: Bearer YOUR_API_KEY'
         - lang: javascript
@@ -2989,6 +3019,7 @@ paths:
         - lang: shell
           label: "cURL"
           source: |
+            # EU accounts: use eu.mailtrap.io
             curl -X PATCH https://mailtrap.io/api/inbound/inboxes/{inbox_id}/forward_rules/{id} \
               -H 'Authorization: Bearer YOUR_API_KEY' \
               -H 'Content-Type: application/json' \
@@ -3169,6 +3200,7 @@ paths:
         - lang: shell
           label: "cURL"
           source: |
+            # EU accounts: use eu.mailtrap.io
             curl -X DELETE https://mailtrap.io/api/inbound/inboxes/{inbox_id}/forward_rules/{id} \
               -H 'Authorization: Bearer YOUR_API_KEY'
         - lang: javascript

@@ -21,6 +21,13 @@ The specifications are located in the `specs/` directory:
 | Templates                    | `specs/templates.openapi.yml`                   | `https://mailtrap.io`             |
 | Inbound                      | `specs/inbound.openapi.yml`                     | `https://mailtrap.io`             |
 
+## EU region
+
+Each spec has one server, `https://{host}`, whose `host` variable lists the Global and the EU host
+(`eu.mailtrap.io`, `send.api.eu.mailtrap.io`, `bulk.api.eu.mailtrap.io`, `sandbox.api.eu.mailtrap.io`). The
+`x-gitbook-prefill` extension on it lets the docs site pick the host from the reader's region in "Test it". Samples
+show the Global host, and cURL samples name the EU one in a comment.
+
 ## Versions
 
 [docs.mailtrap.io](https://docs.mailtrap.io/developers) renders the `main` branch. Each published state of the specs

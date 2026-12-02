@@ -15,7 +15,15 @@ security:
   - BearerAuth: []
 servers:
   - description: Mailtrap API
-    url: 'https://mailtrap.io'
+    url: 'https://{host}'
+    variables:
+      host:
+        description: API host of your account's region (Global or EU)
+        default: mailtrap.io
+        enum:
+          - mailtrap.io
+          - eu.mailtrap.io
+        x-gitbook-prefill: '{{ visitor.claims.unsigned.region == "eu" ? "eu.mailtrap.io" : "mailtrap.io" }}'
 tags:
   - name: Projects
     x-page-title: Projects
@@ -73,6 +81,7 @@ paths:
         - lang: shell
           label: 'cURL'
           source: |
+            # EU accounts: use eu.mailtrap.io
             curl -X GET https://mailtrap.io/api/sandboxes \
               -H 'Authorization: Bearer YOUR_API_KEY'
         - lang: javascript
@@ -247,6 +256,7 @@ paths:
         - lang: shell
           label: 'cURL'
           source: |
+            # EU accounts: use eu.mailtrap.io
             curl -X POST https://mailtrap.io/api/projects \
               -H 'Authorization: Bearer YOUR_API_KEY' \
               -H 'Content-Type: application/json' \
@@ -419,6 +429,7 @@ paths:
         - lang: shell
           label: 'cURL'
           source: |
+            # EU accounts: use eu.mailtrap.io
             curl -X GET https://mailtrap.io/api/projects \
               -H 'Authorization: Bearer YOUR_API_KEY'
         - lang: javascript
@@ -591,6 +602,7 @@ paths:
         - lang: shell
           label: 'cURL'
           source: |
+            # EU accounts: use eu.mailtrap.io
             curl -X GET https://mailtrap.io/api/projects/{project_id} \
               -H 'Authorization: Bearer YOUR_API_KEY'
         - lang: javascript
@@ -749,6 +761,7 @@ paths:
         - lang: shell
           label: 'cURL'
           source: |
+            # EU accounts: use eu.mailtrap.io
             curl -X PATCH https://mailtrap.io/api/projects/{project_id} \
               -H 'Authorization: Bearer YOUR_API_KEY' \
               -H 'Content-Type: application/json' \
@@ -932,6 +945,7 @@ paths:
         - lang: shell
           label: 'cURL'
           source: |
+            # EU accounts: use eu.mailtrap.io
             curl -X DELETE https://mailtrap.io/api/projects/{project_id} \
               -H 'Authorization: Bearer YOUR_API_KEY'
         - lang: javascript
@@ -1112,6 +1126,7 @@ paths:
         - lang: shell
           label: 'cURL'
           source: |
+            # EU accounts: use eu.mailtrap.io
             curl -X POST https://mailtrap.io/api/projects/{project_id}/sandboxes \
               -H 'Authorization: Bearer YOUR_API_KEY' \
               -H 'Content-Type: application/json' \
@@ -1305,6 +1320,7 @@ paths:
         - lang: shell
           label: 'cURL'
           source: |
+            # EU accounts: use eu.mailtrap.io
             curl -X GET https://mailtrap.io/api/sandboxes/{sandbox_id} \
               -H 'Authorization: Bearer YOUR_API_KEY'
         - lang: javascript
@@ -1467,6 +1483,7 @@ paths:
         - lang: shell
           label: 'cURL'
           source: |
+            # EU accounts: use eu.mailtrap.io
             curl -X DELETE https://mailtrap.io/api/sandboxes/{sandbox_id} \
               -H 'Authorization: Bearer YOUR_API_KEY'
         - lang: javascript
@@ -1623,6 +1640,7 @@ paths:
         - lang: shell
           label: 'cURL'
           source: |
+            # EU accounts: use eu.mailtrap.io
             curl -X PATCH https://mailtrap.io/api/sandboxes/{sandbox_id} \
               -H 'Authorization: Bearer YOUR_API_KEY' \
               -H 'Content-Type: application/json' \
@@ -1797,6 +1815,7 @@ paths:
         - lang: shell
           label: 'cURL'
           source: |
+            # EU accounts: use eu.mailtrap.io
             curl -X PATCH https://mailtrap.io/api/sandboxes/{sandbox_id}/clean \
               -H 'Authorization: Bearer YOUR_API_KEY'
         - lang: javascript
@@ -1940,6 +1959,7 @@ paths:
         - lang: shell
           label: 'cURL'
           source: |
+            # EU accounts: use eu.mailtrap.io
             curl -X PATCH https://mailtrap.io/api/sandboxes/{sandbox_id}/all_read \
               -H 'Authorization: Bearer YOUR_API_KEY'
         - lang: javascript
@@ -2083,6 +2103,7 @@ paths:
         - lang: shell
           label: 'cURL'
           source: |
+            # EU accounts: use eu.mailtrap.io
             curl -X PATCH https://mailtrap.io/api/sandboxes/{sandbox_id}/reset_credentials \
               -H 'Authorization: Bearer YOUR_API_KEY'
         - lang: javascript
@@ -2226,6 +2247,7 @@ paths:
         - lang: shell
           label: 'cURL'
           source: |
+            # EU accounts: use eu.mailtrap.io
             curl -X PATCH https://mailtrap.io/api/sandboxes/{sandbox_id}/toggle_email_username \
               -H 'Authorization: Bearer YOUR_API_KEY'
         - lang: javascript
@@ -2371,6 +2393,7 @@ paths:
         - lang: shell
           label: 'cURL'
           source: |
+            # EU accounts: use eu.mailtrap.io
             curl -X PATCH https://mailtrap.io/api/sandboxes/{sandbox_id}/reset_email_username \
               -H 'Authorization: Bearer YOUR_API_KEY'
         - lang: javascript
@@ -2564,6 +2587,7 @@ paths:
         - lang: shell
           label: 'cURL'
           source: |
+            # EU accounts: use eu.mailtrap.io
             curl -X GET https://mailtrap.io/api/sandboxes/{sandbox_id}/messages/{message_id} \
               -H 'Authorization: Bearer YOUR_API_KEY'
         - lang: javascript
@@ -2821,6 +2845,7 @@ paths:
         - lang: shell
           label: 'cURL'
           source: |
+            # EU accounts: use eu.mailtrap.io
             curl -X PATCH https://mailtrap.io/api/sandboxes/{sandbox_id}/messages/{message_id} \
               -H 'Authorization: Bearer YOUR_API_KEY' \
               -H 'Content-Type: application/json' \
@@ -3072,6 +3097,7 @@ paths:
         - lang: shell
           label: 'cURL'
           source: |
+            # EU accounts: use eu.mailtrap.io
             curl -X DELETE https://mailtrap.io/api/sandboxes/{sandbox_id}/messages/{message_id} \
               -H 'Authorization: Bearer YOUR_API_KEY'
         - lang: javascript
@@ -3269,6 +3295,7 @@ paths:
         - lang: shell
           label: 'cURL'
           source: |
+            # EU accounts: use eu.mailtrap.io
             curl -X GET https://mailtrap.io/api/sandboxes/{sandbox_id}/messages \
               -H 'Authorization: Bearer YOUR_API_KEY'
         - lang: javascript
@@ -3493,6 +3520,7 @@ paths:
         - lang: shell
           label: 'cURL'
           source: |
+            # EU accounts: use eu.mailtrap.io
             curl -X POST https://mailtrap.io/api/sandboxes/{sandbox_id}/messages/{message_id}/forward \
               -H 'Authorization: Bearer YOUR_API_KEY' \
               -H 'Content-Type: application/json' \
@@ -3714,6 +3742,7 @@ paths:
         - lang: shell
           label: 'cURL'
           source: |
+            # EU accounts: use eu.mailtrap.io
             curl -X GET https://mailtrap.io/api/sandboxes/{sandbox_id}/messages/{message_id}/spam_report \
               -H 'Authorization: Bearer YOUR_API_KEY'
         - lang: javascript
@@ -3926,6 +3955,7 @@ paths:
         - lang: shell
           label: 'cURL'
           source: |
+            # EU accounts: use eu.mailtrap.io
             curl -X GET https://mailtrap.io/api/sandboxes/{sandbox_id}/messages/{message_id}/analyze \
               -H 'Authorization: Bearer YOUR_API_KEY'
         - lang: javascript
@@ -4088,6 +4118,7 @@ paths:
         - lang: shell
           label: 'cURL'
           source: |
+            # EU accounts: use eu.mailtrap.io
             curl -X GET https://mailtrap.io/api/sandboxes/{sandbox_id}/messages/{message_id}/body.txt \
               -H 'Authorization: Bearer YOUR_API_KEY'
         - lang: javascript
@@ -4292,6 +4323,7 @@ paths:
         - lang: shell
           label: 'cURL'
           source: |
+            # EU accounts: use eu.mailtrap.io
             curl -X GET https://mailtrap.io/api/sandboxes/{sandbox_id}/messages/{message_id}/body.raw \
               -H 'Authorization: Bearer YOUR_API_KEY'
         - lang: javascript
@@ -4479,6 +4511,7 @@ paths:
         - lang: shell
           label: 'cURL'
           source: |
+            # EU accounts: use eu.mailtrap.io
             curl -X GET https://mailtrap.io/api/sandboxes/{sandbox_id}/messages/{message_id}/body.htmlsource \
               -H 'Authorization: Bearer YOUR_API_KEY'
         - lang: javascript
@@ -4699,6 +4732,7 @@ paths:
         - lang: shell
           label: 'cURL'
           source: |
+            # EU accounts: use eu.mailtrap.io
             curl -X GET https://mailtrap.io/api/sandboxes/{sandbox_id}/messages/{message_id}/body.html \
               -H 'Authorization: Bearer YOUR_API_KEY'
         - lang: javascript
@@ -4904,6 +4938,7 @@ paths:
         - lang: shell
           label: 'cURL'
           source: |
+            # EU accounts: use eu.mailtrap.io
             curl -X GET https://mailtrap.io/api/sandboxes/{sandbox_id}/messages/{message_id}/body.eml \
               -H 'Authorization: Bearer YOUR_API_KEY'
         - lang: javascript
@@ -5061,6 +5096,7 @@ paths:
         - lang: shell
           label: 'cURL'
           source: |
+            # EU accounts: use eu.mailtrap.io
             curl -X GET https://mailtrap.io/api/sandboxes/{sandbox_id}/messages/{message_id}/mail_headers \
               -H 'Authorization: Bearer YOUR_API_KEY'
         - lang: javascript
@@ -5253,6 +5289,7 @@ paths:
         - lang: shell
           label: 'cURL'
           source: |
+            # EU accounts: use eu.mailtrap.io
             curl -X GET https://mailtrap.io/api/sandboxes/{sandbox_id}/messages/{message_id}/attachments \
               -H 'Authorization: Bearer YOUR_API_KEY'
         - lang: javascript
@@ -5439,6 +5476,7 @@ paths:
         - lang: shell
           label: 'cURL'
           source: |
+            # EU accounts: use eu.mailtrap.io
             curl -X GET https://mailtrap.io/api/sandboxes/{sandbox_id}/messages/{message_id}/attachments/{attachment_id} \
               -H 'Authorization: Bearer YOUR_API_KEY'
         - lang: javascript
