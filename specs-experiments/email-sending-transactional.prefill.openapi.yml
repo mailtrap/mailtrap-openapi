@@ -4,6 +4,10 @@ info:
   version: 2.0.0
   description: |
     Send transactional emails for order confirmations, password resets, notifications, and other user-triggered communications.
+
+    {% hint style="info" %}
+    **EU accounts** send to `send.api.eu.mailtrap.io`. Examples show the Global host.
+    {% endhint %}
   contact:
     name: Mailtrap Support
     url: 'https://docs.mailtrap.io'
@@ -15,10 +19,15 @@ info:
     url: 'https://mailtrap.io/wp-content/uploads/2021/04/mailtrap-logo.svg'
 
 servers:
-  - description: Region from visitor data
-    url: "https://{host}"
+  - description: |
+      Transactional Stream. Use a normal HTTP client `User-Agent` (as typical browsers and `curl` do); bare
+      requests without one may be blocked by edge protection.
+
+      Global accounts use `send.api.mailtrap.io`, EU accounts use `send.api.eu.mailtrap.io`.
+    url: 'https://{host}'
     variables:
       host:
+        description: Your account's data region
         default: send.api.mailtrap.io
         enum:
           - send.api.mailtrap.io
@@ -60,7 +69,8 @@ paths:
         - lang: shell
           label: 'cURL'
           source: |
-            curl -X POST https://$$__X-GITBOOK-PREFILL[visitor.claims.unsigned.region == "eu" ? "send.api.eu.mailtrap.io" : "send.api.mailtrap.io"]__$$/api/send \
+            # EU account: use send.api.eu.mailtrap.io
+            curl -X POST https://send.api.mailtrap.io/api/send \
               -H 'Authorization: Bearer YOUR_API_KEY' \
               -H 'Content-Type: application/json' \
               -d '{
@@ -264,6 +274,239 @@ paths:
       operationId: batchSendEmail
       tags:
         - send-email
+      x-codeSamples:
+        - lang: shell
+          label: 'cURL'
+          source: |
+            # EU account: use send.api.eu.mailtrap.io
+            curl -X POST https://send.api.mailtrap.io/api/batch \
+              -H 'Authorization: Bearer YOUR_API_KEY' \
+              -H 'Content-Type: application/json' \
+              -d '{
+                "base": {
+                  "from": {"email": "sender@example.com"},
+                  "subject": "Monthly Newsletter"
+                },
+                "requests": [
+                  {"to": [{"email": "user1@example.com"}]},
+                  {"to": [{"email": "user2@example.com"}]},
+                  {"to": [{"email": "user3@example.com"}]}
+                ]
+              }'
+        - lang: javascript
+          label: Node.js
+          source: |
+            import { MailtrapClient } from "mailtrap";
+
+            const client = new MailtrapClient({
+              token: process.env.MAILTRAP_API_KEY
+            });
+
+            async function sendBatch() {
+              const response = await client.batchSend({
+                base: {
+                  from: { email: "sender@example.com" },
+                  subject: "Important Update",
+                  text: "Hello {{name}}, we have news for you."
+                },
+                requests: [
+                  {
+                    to: [{ email: "user1@example.com" }],
+                    custom_variables: { name: "Alice" }
+                  },
+                  {
+                    to: [{ email: "user2@example.com" }],
+                    custom_variables: { name: "Bob" }
+                  }
+                ]
+              });
+
+              console.log("Batch sent:", response);
+            }
+
+            sendBatch();
+        - lang: php
+          label: PHP
+          source: |
+            <?php
+            use Mailtrap\Helper\ResponseHelper;
+            use Mailtrap\MailtrapClient;
+            use Mailtrap\Mime\MailtrapEmail;
+            use Symfony\Component\Mime\Address;
+
+            $mailtrap = MailtrapClient::initSendingEmails(
+                apiKey: $_ENV['MAILTRAP_API_KEY']
+            );
+
+            $baseEmail = (new MailtrapEmail())
+                ->from(new Address('sender@example.com', 'Sender'))
+                ->subject('Monthly Newsletter')
+                ->text('Check out our latest updates!');
+
+            $recipients = [
+                (new MailtrapEmail())->to(new Address('user1@example.com', 'User 1')),
+                (new MailtrapEmail())->to(new Address('user2@example.com', 'User 2'))
+            ];
+
+            $response = $mailtrap->batchSend($recipients, $baseEmail);
+
+            var_dump(ResponseHelper::toArray($response));
+        - lang: python
+          label: Python
+          source: |
+            import mailtrap as mt
+
+            client = mt.MailtrapClient(
+                token="YOUR_API_KEY"
+            )
+
+            batch_mail = mt.BatchSendEmailParams(
+                base=mt.BatchMail(
+                    sender=mt.Address(email="sender@example.com"),
+                    subject="Monthly Newsletter",
+                    text="Check out our latest updates!"
+                ),
+                requests=[
+                    mt.BatchEmailRequest(
+                        to=[mt.Address(email="user1@example.com")]
+                    ),
+                    mt.BatchEmailRequest(
+                        to=[mt.Address(email="user2@example.com")]
+                    )
+                ]
+            )
+
+            response = client.batch_send(batch_mail)
+        - lang: ruby
+          label: Ruby
+          source: |
+            require 'mailtrap'
+
+            client = Mailtrap::Client.new(
+              api_key: 'YOUR_API_KEY'
+            )
+
+            batch_base = Mailtrap::Mail.batch_base_from_content(
+              from: { email: 'sender@example.com' },
+              subject: 'Monthly Newsletter',
+              text: 'Check out our latest updates!'
+            )
+
+            client.send_batch(
+              batch_base,
+              [
+                Mailtrap::Mail.from_content(
+                  to: [{ email: 'user1@example.com' }]
+                ),
+                Mailtrap::Mail.from_content(
+                  to: [{ email: 'user2@example.com' }]
+                )
+              ]
+            )
+        - lang: csharp
+          label: .NET
+          source: |
+            using Mailtrap;
+            using Mailtrap.Configuration;
+            using Mailtrap.Emails.Requests;
+
+            var config = new MailtrapClientOptions
+            {
+                ApiToken = "YOUR_API_KEY"
+            };
+
+            using var mailtrapFactory = new MailtrapClientFactory(config);
+            var client = mailtrapFactory.CreateClient();
+
+            var batchRequest = BatchEmailRequest.Create()
+                .Base(b => b
+                    .From("sender@example.com")
+                    .Subject("Monthly Newsletter")
+                    .Text("Check out our latest updates!"))
+                .Requests(r => r
+                    .To("user1@example.com"))
+                .Requests(r => r
+                    .To("user2@example.com"));
+            await client.BatchEmail().Send(batchRequest);
+        - lang: java
+          label: Java
+          source: |
+            import io.mailtrap.config.MailtrapConfig;
+            import io.mailtrap.factory.MailtrapClientFactory;
+            import io.mailtrap.model.request.emails.Address;
+            import io.mailtrap.model.request.emails.BatchEmailBase;
+            import io.mailtrap.model.request.emails.MailtrapBatchMail;
+            import io.mailtrap.model.request.emails.MailtrapMail;
+            import java.util.List;
+
+            var config = new MailtrapConfig.Builder()
+                .token("YOUR_API_KEY")
+                .build();
+
+            var client = MailtrapClientFactory.createMailtrapClient(config);
+
+            var base = BatchEmailBase.builder()
+                .from(new Address("sender@example.com"))
+                .subject("Monthly Newsletter")
+                .text("Check out our latest updates!")
+                .build();
+
+            var requests = List.of(
+                MailtrapMail.builder()
+                    .to(List.of(new Address("user1@example.com")))
+                    .build(),
+                MailtrapMail.builder()
+                    .to(List.of(new Address("user2@example.com")))
+                    .build()
+            );
+
+            var batchMail = MailtrapBatchMail.builder()
+                .base(base)
+                .requests(requests)
+                .build();
+
+            client.sendingApi().emails().batchSend(batchMail);
+        - lang: go
+          label: Go
+          source: |
+            package main
+
+            import (
+            	"context"
+            	"fmt"
+            	"log"
+            	"os"
+
+            	"github.com/mailtrap/mailtrap-go"
+            )
+
+            func main() {
+            	client, err := mailtrap.NewClient(os.Getenv("MAILTRAP_API_TOKEN"))
+            	if err != nil {
+            		log.Fatal(err)
+            	}
+
+            	// Base holds the fields shared by every message; per-request fields override it.
+            	response, _, err := client.SendBatch(context.Background(), &mailtrap.BatchSendRequest{
+            		Base: &mailtrap.SendRequest{
+            			From:     mailtrap.Address{Email: "sender@mail.example.com", Name: "Mailtrap Test"},
+            			Subject:  "You are awesome!",
+            			Text:     "Congrats for sending test email with Mailtrap!",
+            			Category: "Integration Test",
+            		},
+            		Requests: []mailtrap.SendRequest{
+            			{To: []mailtrap.Address{{Email: "first@example.com"}}},
+            			{To: []mailtrap.Address{{Email: "second@example.com"}}},
+            		},
+            	})
+            	if err != nil {
+            		log.Fatal(err)
+            	}
+
+            	for i, item := range response.Responses {
+            		fmt.Printf("message %d: success=%t ids=%v errors=%v\n", i, item.Success, item.MessageIDs, item.Errors)
+            	}
+            }
       requestBody:
         required: true
         content:
