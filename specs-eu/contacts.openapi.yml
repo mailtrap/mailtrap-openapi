@@ -1,0 +1,1727 @@
+openapi: 3.1.0
+info:
+  description: Manage email contacts and lists
+  version: 2.0.0
+  title: Contacts
+  contact:
+    name: Mailtrap
+    url: 'https://docs.mailtrap.io'
+    email: support@mailtrap.io
+  license:
+    name: Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
+    url: 'https://creativecommons.org/licenses/by-sa/4.0/'
+security:
+  - HeaderAuth: []
+  - BearerAuth: []
+servers:
+  - description: Mailtrap API
+    url: 'https://eu.mailtrap.io'
+tags:
+  - name: contacts
+    x-page-title: Contacts
+    x-page-description: Manage email contacts and lists
+
+  - name: Contacts
+    x-parent: contacts
+    x-page-title: Contacts
+    x-page-description: Manage individual contacts
+    description: Manage contacts
+
+  - name: Contact Lists
+    x-parent: contacts
+    x-page-title: Contact Lists
+    x-page-description: Organize contacts into lists
+    description: Manage contact lists
+
+  - name: Contact Fields
+    x-parent: contacts
+    x-page-title: Contact Fields
+    x-page-description: Define custom contact fields
+    description: Manage contact fields
+
+  - name: Bulk Import
+    x-parent: contacts
+    x-page-title: Bulk Import
+    x-page-description: Import contacts from CSV
+    description: Manage contact import jobs
+
+  - name: Export Contacts
+    x-parent: contacts
+    x-page-title: Export Contacts
+    x-page-description: Export contact data
+    description: Manage contact exports
+
+  - name: Contact Events
+    x-parent: contacts
+    x-page-title: Contact Events
+    x-page-description: Track contact interactions
+    description: Manage contact events
+paths:
+  '/api/contacts':
+    get:
+      operationId: getContacts
+      summary: Get a list of contacts
+      description: |-
+        Returns a paginated list of the account's contacts.
+
+        Pagination is cursor based. Every response carries a `pagination` object; pass its
+        `next_token` value back as the `token` query parameter to fetch the next page, and stop
+        when `next_token` is `null`. Cursors cannot be walked backwards, so `prev_token` and
+        `prev_url` are always `null`. No total count is returned.
+
+        {% hint style="info" %}
+        Filter values are validated rather than ignored. An unknown `status`, a non-integer
+        `list_id`, a repeated filter parameter, or a malformed `token` is rejected with `422`,
+        so a mistyped filter can never widen the result set.
+        {% endhint %}
+      tags:
+        - Contacts
+      parameters:
+        - name: list_id
+          in: query
+          required: false
+          description: Return only contacts that belong to this contact list.
+          schema:
+            type: integer
+            format: int64
+            minimum: 1
+            example: 3229
+        - name: status
+          in: query
+          required: false
+          description: |-
+            Return only contacts with this subscription status. Matches the `status` field of the
+            returned contact.
+          schema:
+            type: string
+            enum:
+              - subscribed
+              - unsubscribed
+            example: subscribed
+        - name: email
+          in: query
+          required: false
+          description: |-
+            Return only contacts whose email contains this value (case-insensitive substring match).
+            `*` and `?` are matched literally, not as wildcards.
+          schema:
+            type: string
+            example: john@
+        - name: per_page
+          in: query
+          required: false
+          description: |-
+            Number of contacts per page. Defaults to `25`, maximum `50`. Larger values are clamped
+            to the maximum.
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 25
+            example: 25
+        - name: token
+          in: query
+          required: false
+          description: |-
+            Opaque cursor taken from the `next_token` of a previous response. Omit it to fetch the
+            first page. Tokens are not page numbers and must not be constructed by hand.
+          schema:
+            type: string
+            example: WzE3NDI4MjA2MDAyMzAsIjAxOGRkNWUzLWY2ZDItN2MwMC04ZjliLWU1YzNmMmQ4YTEzMiJd
+      x-codeSamples:
+        - lang: shell
+          label: 'cURL'
+          source: |
+            curl -X GET https://eu.mailtrap.io/api/contacts \
+              -H 'Authorization: Bearer YOUR_API_KEY'
+
+            # Filter by list, status and email substring
+            curl -X GET 'https://eu.mailtrap.io/api/contacts?list_id=3229&status=subscribed&email=john%40' \
+              -H 'Authorization: Bearer YOUR_API_KEY'
+
+            # Fetch the next page using the cursor from the previous response
+            curl -X GET 'https://eu.mailtrap.io/api/contacts?per_page=25&token=WzE3NDI4MjA2MDAyMzAsIjAxOGRkNWUzLWY2ZDItN2MwMC04ZjliLWU1YzNmMmQ4YTEzMiJd' \
+              -H 'Authorization: Bearer YOUR_API_KEY'
+      responses:
+        '200':
+          description: A paginated list of contacts.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContactsCollection'
+              example:
+                data:
+                  - id: 018dd5e3-f6d2-7c00-8f9b-e5c3f2d8a132
+                    email: john.smith@example.com
+                    created_at: 1742820600230
+                    updated_at: 1742820600230
+                    list_ids:
+                      - 1
+                      - 2
+                    status: subscribed
+                    fields:
+                      first_name: John
+                      last_name: Smith
+                  - id: 018dd5e3-f6d2-7c00-8f9b-000000000002
+                    email: jane.doe@example.com
+                    created_at: 1742906999123
+                    updated_at: 1742906999123
+                    list_ids:
+                      - 3
+                    status: unsubscribed
+                    fields: {}
+                pagination:
+                  token: null
+                  prev_token: null
+                  next_token: WzE3NDI5MDY5OTkxMjMsIjAxOGRkNWUzLWY2ZDItN2MwMC04ZjliLTAwMDAwMDAwMDAwMiJd
+                  first_url: 'https://eu.mailtrap.io/api/contacts?per_page=25'
+                  prev_url: null
+                  current_url: 'https://eu.mailtrap.io/api/contacts?per_page=25'
+                  next_url: 'https://eu.mailtrap.io/api/contacts?per_page=25&token=WzE3NDI5MDY5OTkxMjMsIjAxOGRkNWUzLWY2ZDItN2MwMC04ZjliLTAwMDAwMDAwMDAwMiJd'
+        '401':
+          $ref: '#/components/responses/UNAUTHENTICATED'
+        '403':
+          $ref: '#/components/responses/PERMISSION_DENIED'
+        '422':
+          description: A filter value or the pagination cursor was invalid. The request is rejected instead of the filter being ignored.
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/UnprocessableEntity'
+                  - $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                invalid_list_id:
+                  summary: list_id is not an integer
+                  value:
+                    errors:
+                      list_id:
+                        - must be an integer
+                invalid_status:
+                  summary: status is not a known value
+                  value:
+                    errors:
+                      status:
+                        - 'must be one of: subscribed, unsubscribed'
+                repeated_parameter:
+                  summary: A filter was supplied more than once or as an array
+                  value:
+                    errors:
+                      list_id:
+                        - must be a single value
+                invalid_token:
+                  summary: The pagination cursor is malformed
+                  value:
+                    errors: Invalid token
+        '429':
+          $ref: '#/components/responses/LIMIT_EXCEEDED'
+    post:
+      operationId: createContact
+      summary: Create a new Contact
+      description: Create a new contact
+      tags:
+        - Contacts
+      x-codeSamples:
+        - lang: shell
+          label: 'cURL'
+          source: |
+            curl -X POST https://eu.mailtrap.io/api/contacts \
+              -H 'Authorization: Bearer YOUR_API_KEY' \
+              -H 'Content-Type: application/json' \
+              -d '{
+                "contact": {
+                  "email": "john.smith@example.com",
+                  "fields": {"first_name": "John", "last_name": "Smith", "company": "Example Inc"},
+                  "list_ids": [1, 2, 3]
+                }
+              }'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ContactCreateRequest_2'
+      responses:
+        '201':
+          description: Contact created successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Contact_2'
+              example:
+                data:
+                  id: 018dd5e3-f6d2-7c00-8f9b-e5c3f2d8a132
+                  status: subscribed
+                  email: john.smith@example.com
+                  fields:
+                    first_name: John
+                    last_name: Smith
+                  list_ids:
+                    - 1
+                    - 2
+                    - 3
+                  created_at: 1742820600230
+                  updated_at: 1742820600230
+        '401':
+          $ref: '#/components/responses/UNAUTHENTICATED'
+        '403':
+          $ref: '#/components/responses/PERMISSION_DENIED'
+        '422':
+          description: Returns validation errors.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnprocessableEntity'
+              example:
+                errors:
+                  email:
+                    - Email is invalid
+        '429':
+          $ref: '#/components/responses/LIMIT_EXCEEDED'
+  '/api/contacts/{contact_identifier}':
+    get:
+      description: Get contact using UUID or email (URL encoded)
+      operationId: getContact
+      summary: Get contact
+      tags:
+        - Contacts
+      x-codeSamples:
+        - lang: shell
+          label: 'cURL'
+          source: |
+            curl -X GET https://eu.mailtrap.io/api/contacts/{contact_identifier} \
+              -H 'Authorization: Bearer YOUR_API_KEY'
+      responses:
+        '200':
+          description: OK.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Contact_2'
+              example:
+                $ref: '#/paths/~1api~1contacts/post/responses/201/content/application~1json/example'
+        '401':
+          $ref: '#/components/responses/UNAUTHENTICATED'
+        '403':
+          $ref: '#/components/responses/PERMISSION_DENIED'
+        '404':
+          $ref: '#/components/responses/NOT_FOUND'
+        '429':
+          $ref: '#/components/responses/LIMIT_EXCEEDED'
+    patch:
+      description: Update contact using UUID or email (URL encoded)
+      operationId: updateContact
+      x-codeSamples:
+        - lang: shell
+          label: 'cURL'
+          source: |
+            curl -X PATCH https://eu.mailtrap.io/api/contacts/{contact_identifier} \
+              -H 'Authorization: Bearer YOUR_API_KEY' \
+              -H 'Content-Type: application/json' \
+              -d '{"contact": { "email": "new@example.com", "fields": {"first_name": "John"}}}'
+      summary: Update contact
+      tags:
+        - Contacts
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ContactUpdateRequest_2'
+      responses:
+        '200':
+          description: OK.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContactUpdateResponse_2'
+        '401':
+          $ref: '#/components/responses/UNAUTHENTICATED'
+        '403':
+          $ref: '#/components/responses/PERMISSION_DENIED'
+        '422':
+          description: Returns validation errors.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnprocessableEntity'
+              example:
+                errors:
+                  email:
+                    - - is invalid
+                  base:
+                    - - 'same list_ids 1, 2 and 3 are specified both as included and excluded'
+                  birthdate:
+                    - - is invalid
+                  list_id_included:
+                    - - contains invalid data
+        '429':
+          $ref: '#/components/responses/LIMIT_EXCEEDED'
+    delete:
+      description: Delete contact using UUID or email (URL encoded)
+      operationId: deleteContact
+      x-codeSamples:
+        - lang: shell
+          label: 'cURL'
+          source: |
+            curl -X DELETE https://eu.mailtrap.io/api/contacts/{contact_identifier} \
+              -H 'Authorization: Bearer YOUR_API_KEY'
+      summary: Delete contact
+      tags:
+        - Contacts
+      responses:
+        '204':
+          description: Contact successfully deleted
+        '401':
+          $ref: '#/components/responses/UNAUTHENTICATED'
+        '403':
+          $ref: '#/components/responses/PERMISSION_DENIED'
+        '404':
+          description: |-
+            No contact for the given identifier. The JSON body uses an `errors` string (not the `error` key used by some other 404 responses).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                errors: Contact(s) not found
+        '429':
+          $ref: '#/components/responses/LIMIT_EXCEEDED'
+    parameters:
+      - $ref: '#/components/parameters/contact_identifier'
+  '/api/contacts/{contact_identifier}/events':
+    post:
+      operationId: createContactEvent
+      summary: Create contact event
+      description: Submit custom event for contact
+      tags:
+        - Contact Events
+      x-codeSamples:
+        - lang: shell
+          label: 'cURL'
+          source: |
+            curl -X POST https://eu.mailtrap.io/api/contacts/{contact_identifier}/events \
+              -H 'Authorization: Bearer YOUR_API_KEY' \
+              -H 'Content-Type: application/json' \
+              -d '{"name": "UserLogin", "params": {"user_id": 101, "is_active": true}}'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ContactEventCreateRequest'
+      responses:
+        '201':
+          description: OK.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContactEventCreateResponse'
+        '401':
+          $ref: '#/components/responses/UNAUTHENTICATED'
+        '403':
+          $ref: '#/components/responses/PERMISSION_DENIED'
+        '404':
+          $ref: '#/components/responses/NOT_FOUND'
+        '422':
+          description: Returns validation errors.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnprocessableEntity'
+              example:
+                errors:
+                  name:
+                    - - must be a string
+                      - is too long
+                  params:
+                    - - must be a hash
+                      - key 'foo' is too long
+                      - value for 'bar' is too long
+        '429':
+          $ref: '#/components/responses/LIMIT_EXCEEDED'
+    parameters:
+      - $ref: '#/components/parameters/contact_identifier'
+  '/api/contacts/exports':
+    post:
+      description: Create a new Contact Export
+      operationId: createContactExport
+      summary: Create Contact Export
+      tags:
+        - Export Contacts
+      x-codeSamples:
+        - lang: shell
+          label: 'cURL'
+          source: |
+            curl -X POST https://eu.mailtrap.io/api/contacts/exports \
+              -H 'Authorization: Bearer YOUR_API_KEY' \
+              -H 'Content-Type: application/json' \
+              -d '{"filters": [{"name": "list_id", "operator": "equal", "value": [1, 2]}]}'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ContactExportRequest'
+      responses:
+        '201':
+          description: Contact Export created successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContactExport'
+              example:
+                id: 1
+                status: started
+                created_at: '2021-01-01T00:00:00Z'
+                updated_at: '2021-01-01T00:00:00Z'
+                url: null
+        '401':
+          $ref: '#/components/responses/UNAUTHENTICATED'
+        '403':
+          $ref: '#/components/responses/PERMISSION_DENIED'
+        '422':
+          description: Returns validation errors.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnprocessableEntity'
+              example:
+                errors:
+                  filters: invalid
+                  base:
+                    - There is a previous export initiated. You will be notified by email once it is completed.
+        '429':
+          $ref: '#/components/responses/LIMIT_EXCEEDED'
+  '/api/contacts/exports/{export_id}':
+    get:
+      description: Get Contact Export
+      operationId: getContactExport
+      summary: Get Contact Export
+      tags:
+        - Export Contacts
+      x-codeSamples:
+        - lang: shell
+          label: 'cURL'
+          source: |
+            curl -X GET https://eu.mailtrap.io/api/contacts/exports/{export_id} \
+              -H 'Authorization: Bearer YOUR_API_KEY'
+      responses:
+        '200':
+          description: OK.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContactExport'
+              examples:
+                Started:
+                  value:
+                    id: 1
+                    status: started
+                    created_at: '2021-01-01T00:00:00Z'
+                    updated_at: '2021-01-01T00:00:00Z'
+                    url: null
+                Finished:
+                  value:
+                    id: 1
+                    status: finished
+                    created_at: '2021-01-01T00:00:00Z'
+                    updated_at: '2021-01-01T00:00:00Z'
+                    url: 'https://example.com/export.csv.gz'
+        '401':
+          $ref: '#/components/responses/UNAUTHENTICATED'
+        '403':
+          $ref: '#/components/responses/PERMISSION_DENIED'
+        '404':
+          $ref: '#/components/responses/NOT_FOUND'
+        '429':
+          $ref: '#/components/responses/LIMIT_EXCEEDED'
+    parameters:
+      - $ref: '#/components/parameters/export_id'
+  '/api/contacts/imports':
+    post:
+      description: 'Import contacts in bulk with support for custom fields and list management. Existing contacts with matching email addresses will be updated automatically. You can import up to 50,000 contacts per request. The import process runs asynchronously - use the returned import ID to check the status and results.'
+      operationId: importContacts
+      summary: Import contacts
+      tags:
+        - Bulk Import
+      x-codeSamples:
+        - lang: shell
+          label: 'cURL'
+          source: |
+            curl -X POST https://eu.mailtrap.io/api/contacts/imports \
+              -H 'Authorization: Bearer YOUR_API_KEY' \
+              -H 'Content-Type: application/json' \
+              -d '{"contacts": [{"email": "user1@example.com", "fields": {"first_name": "John"}, "list_ids_included": [1, 2]}]}'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ContactImportRequest'
+      responses:
+        '201':
+          description: Contact Import created successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContactImport'
+              example:
+                id: 1
+                status: started
+        '401':
+          $ref: '#/components/responses/UNAUTHENTICATED'
+        '403':
+          $ref: '#/components/responses/PERMISSION_DENIED'
+        '422':
+          description: Returns validation errors.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContactImportErrors'
+              example:
+                errors:
+                  - email: test@example.com
+                    errors:
+                      base:
+                        - contacts limit reached
+                        - cannot import more than 50000 contacts at once
+                      email:
+                        - is invalid
+                        - top level domain is too short
+                      fields:
+                        - 'contains invalid values: invalid_field'
+                      field_merge_tag:
+                        - is invalid
+  '/api/contacts/imports/{import_id}':
+    get:
+      description: Get Contact Import
+      operationId: getContactImport
+      summary: Get Contact Import
+      tags:
+        - Bulk Import
+      x-codeSamples:
+        - lang: shell
+          label: 'cURL'
+          source: |
+            curl -X GET https://eu.mailtrap.io/api/contacts/imports/{import_id} \
+              -H 'Authorization: Bearer YOUR_API_KEY'
+      responses:
+        '200':
+          description: OK.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContactImport'
+              examples:
+                Started:
+                  value:
+                    id: 1
+                    status: started
+                Finished:
+                  value:
+                    id: 1
+                    status: finished
+                    created_contacts_count: 1
+                    updated_contacts_count: 3
+                    contacts_over_limit_count: 3
+        '401':
+          $ref: '#/components/responses/UNAUTHENTICATED'
+        '403':
+          $ref: '#/components/responses/PERMISSION_DENIED'
+        '404':
+          $ref: '#/components/responses/NOT_FOUND'
+    parameters:
+      - $ref: '#/components/parameters/import_id'
+  '/api/contacts/lists':
+    get:
+      description: Get all contact lists existing in your account
+      operationId: contactLists
+      summary: Get all Contact Lists
+      tags:
+        - Contact Lists
+      parameters:
+        - schema:
+            type: string
+            example: news
+          in: query
+          name: search
+          required: false
+          description: Filter contact lists by name (case-insensitive prefix match).
+      x-codeSamples:
+        - lang: shell
+          label: 'cURL'
+          source: |
+            curl -X GET https://eu.mailtrap.io/api/contacts/lists \
+              -H 'Authorization: Bearer YOUR_API_KEY'
+
+            # Filter lists by name (case-insensitive prefix match)
+            curl -X GET 'https://eu.mailtrap.io/api/contacts/lists?search=news' \
+              -H 'Authorization: Bearer YOUR_API_KEY'
+      responses:
+        '200':
+          description: OK.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ContactList_2'
+              example:
+                - id: 26730
+                  name: Customers
+                - id: 26731
+                  name: Old Contacts
+        '401':
+          $ref: '#/components/responses/UNAUTHENTICATED'
+        '403':
+          $ref: '#/components/responses/PERMISSION_DENIED'
+        '429':
+          $ref: '#/components/responses/LIMIT_EXCEEDED'
+    post:
+      description: Create new Contact Lists
+      operationId: createContactList
+      summary: Create Contact List
+      tags:
+        - Contact Lists
+      x-codeSamples:
+        - lang: shell
+          label: 'cURL'
+          source: |
+            curl -X POST https://eu.mailtrap.io/api/contacts/lists \
+              -H 'Authorization: Bearer YOUR_API_KEY' \
+              -H 'Content-Type: application/json' \
+              -d '{"name": "Customers"}'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+            example:
+              name: Customers
+      responses:
+        '200':
+          description: Contact List Created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContactList_2'
+              example:
+                id: 26730
+                name: Customers
+        '401':
+          $ref: '#/components/responses/UNAUTHENTICATED'
+        '403':
+          $ref: '#/components/responses/PERMISSION_DENIED'
+        '429':
+          $ref: '#/components/responses/LIMIT_EXCEEDED'
+  '/api/contacts/lists/{list_id}':
+    get:
+      description: Get a contact list by ID
+      operationId: getContactList
+      summary: Get Contact List
+      tags:
+        - Contact Lists
+      x-codeSamples:
+        - lang: shell
+          label: 'cURL'
+          source: |
+            curl -X GET https://eu.mailtrap.io/api/contacts/lists/{list_id} \
+              -H 'Authorization: Bearer YOUR_API_KEY'
+      responses:
+        '200':
+          description: Returns attributes of the contact list.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContactList_2'
+        '401':
+          $ref: '#/components/responses/UNAUTHENTICATED'
+        '403':
+          $ref: '#/components/responses/PERMISSION_DENIED'
+        '404':
+          $ref: '#/components/responses/NOT_FOUND'
+        '429':
+          $ref: '#/components/responses/LIMIT_EXCEEDED'
+    patch:
+      description: Update existing Contact List
+      operationId: updateContactList
+      summary: Update Contact List
+      tags:
+        - Contact Lists
+      x-codeSamples:
+        - lang: shell
+          label: 'cURL'
+          source: |
+            curl -X PATCH https://eu.mailtrap.io/api/contacts/lists/{list_id} \
+              -H 'Authorization: Bearer YOUR_API_KEY' \
+              -H 'Content-Type: application/json' \
+              -d '{"name": "Former Customers"}'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  maxLength: 255
+            example:
+              name: Former Customers
+      responses:
+        '200':
+          description: OK.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContactList_2'
+              example:
+                id: 26730
+                name: Former Customers
+        '401':
+          $ref: '#/components/responses/UNAUTHENTICATED'
+        '403':
+          $ref: '#/components/responses/PERMISSION_DENIED'
+        '404':
+          $ref: '#/components/responses/NOT_FOUND'
+        '429':
+          $ref: '#/components/responses/LIMIT_EXCEEDED'
+    delete:
+      description: Delete existing Contact List
+      operationId: deleteContactList
+      summary: Delete Contact List
+      tags:
+        - Contact Lists
+      x-codeSamples:
+        - lang: shell
+          label: 'cURL'
+          source: |
+            curl -X DELETE https://eu.mailtrap.io/api/contacts/lists/{list_id} \
+              -H 'Authorization: Bearer YOUR_API_KEY'
+      responses:
+        '204':
+          description: Contact List successfully deleted
+        '401':
+          $ref: '#/components/responses/UNAUTHENTICATED'
+        '403':
+          $ref: '#/components/responses/PERMISSION_DENIED'
+        '404':
+          $ref: '#/components/responses/NOT_FOUND'
+        '429':
+          $ref: '#/components/responses/LIMIT_EXCEEDED'
+    parameters:
+      - $ref: '#/components/parameters/list_id'
+  '/api/contacts/fields':
+    get:
+      description: Get all Contact Fields existing in your account
+      operationId: contactFields
+      summary: Get all Contact Fields
+      tags:
+        - Contact Fields
+      x-codeSamples:
+        - lang: shell
+          label: 'cURL'
+          source: |
+            curl -X GET https://eu.mailtrap.io/api/contacts/fields \
+              -H 'Authorization: Bearer YOUR_API_KEY'
+      responses:
+        '200':
+          description: OK.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ContactField'
+              example:
+                - id: 6730
+                  name: First name
+                  data_type: text
+                  merge_tag: first_name
+                - id: 6731
+                  name: Birthdate
+                  data_type: date
+                  merge_tag: birthdate
+                - id: 6732
+                  name: Cats count
+                  data_type: integer
+                  merge_tag: cats_count
+        '401':
+          $ref: '#/components/responses/UNAUTHENTICATED'
+        '403':
+          $ref: '#/components/responses/PERMISSION_DENIED'
+        '429':
+          $ref: '#/components/responses/LIMIT_EXCEEDED'
+    post:
+      description: |
+        Create new Contact Fields. Please note, you can have up to 40 fields.
+      operationId: createContactField
+      summary: Create Contact Field
+      tags:
+        - Contact Fields
+      x-codeSamples:
+        - lang: shell
+          label: 'cURL'
+          source: |
+            curl -X POST https://eu.mailtrap.io/api/contacts/fields \
+              -H 'Authorization: Bearer YOUR_API_KEY' \
+              -H 'Content-Type: application/json' \
+              -d '{"name": "Company", "data_type": "text", "merge_tag": "company"}'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  maxLength: 80
+                data_type:
+                  type: string
+                  enum:
+                    - text
+                    - integer
+                    - float
+                    - boolean
+                    - date
+                merge_tag:
+                  type: string
+                  maxLength: 80
+                  description: Personalize your campaigns by adding a merge tag. This field will be replaced with unique contact details for each recipient.
+            example:
+              name: My Contact Field
+              data_type: text
+              merge_tag: my_contact_field
+      responses:
+        '201':
+          description: Contact Field Created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContactField'
+              example:
+                id: 26730
+                name: My Contact Field
+                data_type: text
+                merge_tag: my_contact_field
+        '401':
+          $ref: '#/components/responses/UNAUTHENTICATED'
+        '403':
+          $ref: '#/components/responses/PERMISSION_DENIED'
+        '422':
+          description: Returns validation errors.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnprocessableEntity'
+              example:
+                errors:
+                  name:
+                    - - is too long (maximum is 80 characters)
+                      - has already been taken
+                  merge_tag:
+                    - - is too long (maximum is 80 characters)
+                      - has already been taken
+        '429':
+          $ref: '#/components/responses/LIMIT_EXCEEDED'
+  '/api/contacts/fields/{field_id}':
+    get:
+      description: Get a contact Field by ID
+      operationId: getContactField
+      summary: Get Contact Field
+      tags:
+        - Contact Fields
+      x-codeSamples:
+        - lang: shell
+          label: 'cURL'
+          source: |
+            curl -X GET https://eu.mailtrap.io/api/contacts/fields/{field_id} \
+              -H 'Authorization: Bearer YOUR_API_KEY'
+      responses:
+        '200':
+          description: Returns attributes of the contact field.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContactField'
+              example:
+                $ref: '#/paths/~1api~1contacts~1fields/post/responses/201/content/application~1json/example'
+        '401':
+          $ref: '#/components/responses/UNAUTHENTICATED'
+        '403':
+          $ref: '#/components/responses/PERMISSION_DENIED'
+        '404':
+          $ref: '#/components/responses/NOT_FOUND'
+        '429':
+          $ref: '#/components/responses/LIMIT_EXCEEDED'
+    patch:
+      description: |
+        Update existing Contact Field. Please note, you cannot change data_type of the field.
+      operationId: updateContactField
+      summary: Update Contact Field
+      tags:
+        - Contact Fields
+      x-codeSamples:
+        - lang: shell
+          label: 'cURL'
+          source: |
+            curl -X PATCH https://eu.mailtrap.io/api/contacts/fields/{field_id} \
+              -H 'Authorization: Bearer YOUR_API_KEY' \
+              -H 'Content-Type: application/json' \
+              -d '{"name": "Updated Name", "merge_tag": "updated_name"}'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  maxLength: 80
+                merge_tag:
+                  type: string
+                  maxLength: 80
+                  description: Personalize your campaigns by adding a merge tag. This field will be replaced with unique contact details for each recipient.
+            example:
+              name: Updated name
+              merge_tag: updated_name
+      responses:
+        '200':
+          description: OK.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContactField'
+              example:
+                id: 6730
+                name: Updated name
+                data_type: text
+                merge_tag: updated_name
+        '401':
+          $ref: '#/components/responses/UNAUTHENTICATED'
+        '403':
+          $ref: '#/components/responses/PERMISSION_DENIED'
+        '404':
+          $ref: '#/components/responses/NOT_FOUND'
+        '422':
+          description: Returns validation errors.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnprocessableEntity'
+              example:
+                errors:
+                  name:
+                    - - is too long (maximum is 80 characters)
+                      - has already been taken
+                  merge_tag:
+                    - - is too long (maximum is 80 characters)
+                      - has already been taken
+        '429':
+          $ref: '#/components/responses/LIMIT_EXCEEDED'
+    delete:
+      description: |
+        Delete existing Contact Field Please, note, you cannot delete a Contact Field which is used in Automations, Email Campaigns (started or scheduled), and in conditions of Contact Segments (you'll see the corresponding error)
+      operationId: deleteContactField
+      summary: Delete Contact Field
+      tags:
+        - Contact Fields
+      x-codeSamples:
+        - lang: shell
+          label: 'cURL'
+          source: |
+            curl -X DELETE https://eu.mailtrap.io/api/contacts/fields/{field_id} \
+              -H 'Authorization: Bearer YOUR_API_KEY'
+      responses:
+        '204':
+          description: Contact Field successfully deleted
+        '401':
+          $ref: '#/components/responses/UNAUTHENTICATED'
+        '403':
+          $ref: '#/components/responses/PERMISSION_DENIED'
+        '404':
+          $ref: '#/components/responses/NOT_FOUND'
+        '422':
+          description: Returns validation errors.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnprocessableEntity'
+              example:
+                errors:
+                  usage:
+                    - 'This field is used in the steps of automation(s): %{automation names}.'
+                    - 'This field is used in the scheduled/started campaign(s): %{campaign names}.'
+                    - 'This field is used in the conditions of segment(s): {segment names}.'
+        '429':
+          $ref: '#/components/responses/LIMIT_EXCEEDED'
+    parameters:
+      - $ref: '#/components/parameters/field_id'
+components:
+  securitySchemes:
+    HeaderAuth:
+      type: apiKey
+      description: Pass the API token in the Api-Token
+      in: header
+      name: Api-Token
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    Contact_2:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/ContactObject'
+    ContactCreateRequest_2:
+      title: ContactCreateRequest
+      type: object
+      required:
+        - contact
+      properties:
+        contact:
+          type: object
+          required:
+            - email
+          properties:
+            email:
+              type: string
+            fields:
+              type: object
+            list_ids:
+              type: array
+              items:
+                type: integer
+      example:
+        contact:
+          email: john.smith@example.com
+          fields:
+            first_name: John
+            last_name: Smith
+          list_ids:
+            - 1
+            - 2
+            - 3
+    ContactEventCreateRequest:
+      title: ContactEventCreateRequest
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 255
+        params:
+          type: object
+          description: A hash of string keys and scalar JSON values
+          propertyNames:
+            type: string
+            maxLength: 255
+          additionalProperties:
+            oneOf:
+              - type: string
+                nullable: true
+              - type: number
+              - type: boolean
+      example:
+        name: UserLogin
+        params:
+          user_id: 101
+          user_name: John Smith
+          is_active: true
+          last_seen: null
+    ContactEventCreateResponse:
+      type: object
+      properties:
+        contact_id:
+          type: string
+        contact_email:
+          type: string
+        name:
+          type: string
+          maxLength: 255
+        params:
+          type: object
+          description: A hash of string keys and scalar JSON values
+          propertyNames:
+            type: string
+            maxLength: 255
+          additionalProperties:
+            oneOf:
+              - type: string
+                nullable: true
+              - type: number
+              - type: boolean
+      example:
+        contact_id: 018dd5e3-f6d2-7c00-8f9b-e5c3f2d8a132
+        contact_email: john.smith@example.com
+        name: UserLogin
+        params:
+          user_id: 101
+          user_name: John Smith
+          is_active: true
+          last_seen: null
+    ContactExport:
+      type: object
+      properties:
+        id:
+          type: integer
+        status:
+          type: string
+          enum:
+            - created
+            - started
+            - finished
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        url:
+          type: string
+          nullable: true
+          format: uri
+          description: The URL of the exported contacts file. Only available when the export is finished.
+    ContactExportRequest:
+      title: ContactExportRequest
+      type: object
+      properties:
+        filters:
+          type: array
+          description: Array of filters to apply to the search
+          items:
+            $ref: '#/components/schemas/ContactExportRequest/Filter'
+      example:
+        filters:
+          - name: list_id
+            operator: equal
+            value:
+              - 101
+              - 102
+          - name: subscription_status
+            operator: equal
+            value: subscribed
+      Filter:
+        oneOf:
+          - $ref: '#/components/schemas/ContactExportRequest/ListIdFilter'
+          - $ref: '#/components/schemas/ContactExportRequest/SubscriptionStatusFilter'
+        discriminator:
+          propertyName: name
+          mapping:
+            list_id: ListIdFilter
+            subscription_status: '#/SubscriptionStatusFilter'
+      ListIdFilter:
+        type: object
+        required:
+          - name
+          - operator
+          - value
+        description: Filter by list ids
+        properties:
+          name:
+            type: string
+            enum:
+              - list_id
+          operator:
+            type: string
+            enum:
+              - equal
+          value:
+            type: array
+            items:
+              type: integer
+        example:
+          name: list_id
+          operator: equal
+          value:
+            - 1
+            - 2
+      SubscriptionStatusFilter:
+        type: object
+        required:
+          - name
+          - operator
+          - value
+        description: Filter by subscription status
+        properties:
+          name:
+            type: string
+            enum:
+              - subscription_status
+          operator:
+            type: string
+            enum:
+              - equal
+          value:
+            type: string
+            enum:
+              - subscribed
+              - unsubscribed
+        example:
+          name: subscription_status
+          operator: equal
+          value: unsubscribed
+    ContactField:
+      title: ContactField
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+          maxLength: 80
+        data_type:
+          type: string
+          enum:
+            - text
+            - integer
+            - float
+            - boolean
+            - date
+        merge_tag:
+          type: string
+          maxLength: 80
+          description: Personalize your campaigns by adding a merge tag. This field will be replaced with unique contact details for each recipient.
+    ContactImport:
+      type: object
+      properties:
+        id:
+          type: integer
+        status:
+          type: string
+          enum:
+            - created
+            - started
+            - finished
+            - failed
+        created_contacts_count:
+          type: integer
+          description: '_optional_, provided only if __status__ is `finished`'
+        updated_contacts_count:
+          type: integer
+          description: '_optional_, provided only if __status__ is `finished`'
+        contacts_over_limit_count:
+          type: integer
+          description: '_optional_, provided only if __status__ is `finished`'
+    ContactImportErrors:
+      title: UnprocessableEntity
+      type: object
+      properties:
+        errors:
+          type: array
+          items:
+            type: object
+            properties:
+              email:
+                type: string
+                example: test@example.com
+              errors:
+                type: object
+                properties:
+                  base:
+                    type: array
+                    items:
+                      type: string
+                    examples:
+                      - contacts limit reached
+                      - 'same list_ids {id} are specified both as included and excluded'
+                  email:
+                    type: array
+                    items:
+                      type: string
+                    examples:
+                      - is invalid
+                      - top level domain is too short
+                  fields:
+                    type: array
+                    items:
+                      type: string
+                    examples:
+                      - 'contains invalid values: invalid_field'
+                  field_merge_tag:
+                    type: array
+                    items:
+                      type: string
+                    examples:
+                      - is invalid
+    ContactImportRequest:
+      title: Contact Import Request
+      type: object
+      properties:
+        contacts:
+          type: array
+          items:
+            type: object
+            properties:
+              email:
+                type: string
+              fields:
+                type: object
+                description: |-
+                  Object of fields in the following format:
+                    field_merge_tag: string | integer | float | boolean | date string in ISO-8601 format (yyyy-mm-dd);
+              list_ids_included:
+                type: array
+                items:
+                  type: integer
+              list_ids_excluded:
+                type: array
+                items:
+                  type: integer
+      example:
+        contacts:
+          - email: customer1@example.com
+            fields:
+              first_name: John
+              last_name: Smith
+              zip_code: 11111
+            list_ids_included:
+              - 1
+              - 2
+              - 3
+            list_ids_excluded:
+              - 4
+              - 5
+              - 6
+          - email: customer2@example.com
+            fields:
+              first_name: Joe
+              last_name: Doe
+              zip_code: 22222
+            list_ids_included:
+              - 1
+            list_ids_excluded:
+              - 4
+    ContactList_2:
+      title: ContactList
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+          maxLength: 255
+      example:
+        id: 26730
+        name: My Contact List
+    ContactObject:
+      title: Contact
+      type: object
+      properties:
+        id:
+          type: string
+        email:
+          type: string
+        fields:
+          type: object
+          description: |-
+            Object of fields in the following format:
+              field_1_merge_tag: string | integer | float | boolean | date string in ISO-8601 format (yyyy-mm-dd);
+        list_ids:
+          type: array
+          items:
+            type: integer
+        status:
+          type: string
+          enum:
+            - subscribed
+            - unsubscribed
+          description: |-
+            The status of the contact:
+              - "subscribed" if its email was NOT in the suppression list
+              - "unsubscribed" otherwise
+        created_at:
+          type: integer
+          format: timestampMillis
+          description: Creation time as a Unix timestamp in milliseconds.
+        updated_at:
+          type: integer
+          format: timestampMillis
+          description: Last update time as a Unix timestamp in milliseconds.
+    ContactsCollection:
+      title: ContactsCollection
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/ContactObject'
+        pagination:
+          $ref: '#/components/schemas/ContactsPagination'
+    ContactsPagination:
+      title: ContactsPagination
+      type: object
+      description: |-
+        Keyset (cursor) pagination metadata. Tokens are opaque cursors rather than page numbers,
+        and the response carries no total count.
+      properties:
+        token:
+          type: [string, 'null']
+          description: The cursor used for the current request, or `null` on the first page.
+          example: null
+        prev_token:
+          type: [string, 'null']
+          description: Always `null`. Keyset pagination cannot walk backwards.
+          example: null
+        next_token:
+          type: [string, 'null']
+          description: Cursor for the next page, or `null` once the last page has been reached.
+          example: WzE3NDI5MDY5OTkxMjMsIjAxOGRkNWUzLWY2ZDItN2MwMC04ZjliLTAwMDAwMDAwMDAwMiJd
+        first_url:
+          type: string
+          format: uri
+          example: 'https://eu.mailtrap.io/api/contacts?per_page=25'
+        prev_url:
+          type: [string, 'null']
+          format: uri
+          description: Always `null`. Keyset pagination cannot walk backwards.
+          example: null
+        current_url:
+          type: string
+          format: uri
+          example: 'https://eu.mailtrap.io/api/contacts?per_page=25'
+        next_url:
+          type: [string, 'null']
+          format: uri
+          example: 'https://eu.mailtrap.io/api/contacts?per_page=25&token=WzE3NDI5MDY5OTkxMjMsIjAxOGRkNWUzLWY2ZDItN2MwMC04ZjliLTAwMDAwMDAwMDAwMiJd'
+    ContactUpdateRequest_2:
+      title: ContactUpdateRequest
+      type: object
+      required:
+        - contact
+      properties:
+        contact:
+          type: object
+          required:
+            - email
+          properties:
+            email:
+              type: string
+            fields:
+              type: object
+            list_ids_included:
+              type: array
+              items:
+                type: integer
+            list_ids_excluded:
+              type: array
+              items:
+                type: integer
+            unsubscribed:
+              type: boolean
+      example:
+        contact:
+          email: customer1@example.com
+          fields:
+            first_name: John
+            last_name: Smith
+            zip_code: 11111
+          list_ids_included:
+            - 1
+            - 2
+            - 3
+          list_ids_excluded:
+            - 4
+            - 5
+            - 6
+          unsubscribed: false
+    ContactUpdateResponse_2:
+      title: ContactUpdateResponse
+      type: object
+      properties:
+        action:
+          type: string
+          enum:
+            - created
+            - updated
+          description: |-
+            Performed action on the contact:
+              - "created" if contact does not exist
+              - "updated" if contact exists
+        data:
+          type: object
+          properties:
+            id:
+              type: string
+            email:
+              type: string
+            fields:
+              type: object
+              description: |-
+                Object of fields in the following format:
+                  field_1_merge_tag: string | integer | float | boolean | date string in ISO-8601 format (yyyy-mm-dd);
+            list_ids:
+              type: array
+              items:
+                type: integer
+            status:
+              type: string
+              enum:
+                - subscribed
+                - unsubscribed
+              description: |-
+                The status of the contact:
+                  - "subscribed" if its email was NOT in the suppression list
+                  - "unsubscribed" otherwise
+            created_at:
+              type: integer
+              format: timestampMillis
+            updated_at:
+              type: integer
+              format: timestampMillis
+      example:
+        action: updated
+        data:
+          id: 018dd5e3-f6d2-7c00-8f9b-e5c3f2d8a132
+          status: subscribed
+          email: john.smith@example.com
+          fields:
+            first_name: John
+            last_name: Smith
+          list_ids:
+            - 1
+            - 2
+            - 3
+          created_at: 1740659901189
+          updated_at: 1742903266889
+    ErrorResponse:
+      title: ErrorResponse
+      type: object
+      properties:
+        errors:
+          type: string
+          description: Error message
+    NotFoundResponse:
+      title: NotFoundResponse
+      type: object
+      properties:
+        error:
+          type: string
+          description: Error message
+          example: Not Found
+      example:
+        error: Not Found
+    PermissionsDeniedResponse:
+      title: PermissionsDeniedResponse
+      type: object
+      properties:
+        errors:
+          type: string
+          example: Account access forbidden
+      example:
+        errors: Account access forbidden
+    RateLimitExceededResponse:
+      title: RateLimitExceededResponse
+      type: object
+      properties:
+        errors:
+          type: string
+          description: Error message
+          example: Rate limit exceeded
+      example:
+        errors: Rate limit exceeded
+    UnauthenticatedResponse:
+      title: UnauthenticatedResponse
+      type: object
+      properties:
+        error:
+          type: string
+          description: Error message
+          example: Incorrect API token
+      example:
+        error: Incorrect API token
+    UnprocessableEntity:
+      title: UnprocessableEntity
+      type: object
+      properties:
+        errors:
+          type: object
+          description: Validation errors per attribute. Entire record errors are under `base` key.
+          additionalProperties:
+            type: array
+            items:
+              type: string
+      example:
+        errors:
+          email:
+            - can't be blank
+  examples: {}
+  responses:
+    UNAUTHENTICATED:
+      description: Returns unauthorized error message. Check your credentials.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/UnauthenticatedResponse'
+          example:
+            error: Incorrect API token
+    LIMIT_EXCEEDED:
+      description: Rate limit exceeded for the current account.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/RateLimitExceededResponse'
+          example:
+            errors: Rate limit exceeded
+    PERMISSION_DENIED:
+      description: Returns forbidden error message. Check your permissions.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/PermissionsDeniedResponse'
+          example:
+            errors: Account access forbidden
+    NOT_FOUND:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/NotFoundResponse'
+          example:
+            error: Not Found
+  parameters:
+    contact_identifier:
+      name: contact_identifier
+      description: Contact UUID or Email
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid or email
+        example: 018dd5e3-f6d2-7c00-8f9b-e5c3f2d8a132
+    list_id:
+      description: Unique list ID
+      name: list_id
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+        minimum: 1
+        example: 3229
+    field_id:
+      description: Unique Contact Field ID
+      name: field_id
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+        minimum: 1
+        example: 3229
+    import_id:
+      description: Unique Contact Import ID
+      name: import_id
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+        example: 3229
+    export_id:
+      description: Unique Contact Export ID
+      name: export_id
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+        example: 3229
