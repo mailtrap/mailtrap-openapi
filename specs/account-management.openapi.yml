@@ -500,6 +500,14 @@ paths:
           $ref: '#/components/responses/PERMISSION_DENIED'
         '404':
           $ref: '#/components/responses/NOT_FOUND'
+        '422':
+          description: The access belongs to the account owner, who can't be removed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                errors: You can not remove the owner of the account
     parameters:
       - schema:
           type: integer
@@ -746,7 +754,17 @@ paths:
         '404':
           $ref: '#/components/responses/NOT_FOUND'
         '422':
-          $ref: '#/components/responses/UNPROCESSABLE_ENTITY'
+          description: |-
+            The permissions can't be updated: the access belongs to the account owner or to an expired
+            API token, a permission names a resource that doesn't exist or an invalid or owner access
+            level, or the update would leave the access with no permissions or with billing as its only
+            permission in an organization without the Organizations and Sub-Accounts feature.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                errors: You can't update the permissions of an account owner
     parameters:
       - schema:
           type: integer
@@ -1246,7 +1264,28 @@ paths:
         '403':
           $ref: '#/components/responses/PERMISSION_DENIED'
         '422':
-          $ref: '#/components/responses/UNPROCESSABLE_ENTITY'
+          description: |-
+            The token wasn't created. Validation errors of the token itself (no permissions, the
+            account's active token limit, the name or expiration) come per attribute; an invalid
+            permission (an unknown resource, an invalid or owner access level) comes as a single
+            message.
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/UnprocessableEntity'
+                  - $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                validation_errors:
+                  summary: The token is invalid
+                  value:
+                    errors:
+                      base:
+                        - No permissions selected. Please choose at least one.
+                invalid_permission:
+                  summary: A permission is invalid
+                  value:
+                    errors: "Resource of type 'project' and ID #123 not found"
   '/api/api_tokens/{id}':
     get:
       operationId: getApiToken
@@ -1504,6 +1543,9 @@ paths:
         `expires_at` must be in the future and no more than 5 years ahead;
         past or unparseable values are rejected with a 422 error.
         Tokens that have already expired cannot be reset (returns a 422 error).
+        To reset a different token, the calling token must have Admin access to
+        everything that token can access; otherwise the request is rejected with
+        a 403 error.
       tags:
         - API Tokens
       x-codeSamples:
@@ -1632,9 +1674,8 @@ paths:
               type: object
               properties:
                 expires_at:
-                  type: string
+                  type: [string, 'null']
                   format: date-time
-                  nullable: true
                   description: |-
                     When the new token expires (ISO 8601 date-time, must be in the future).
                     Must be no more than 5 years in the future.
@@ -2165,11 +2206,11 @@ paths:
                 id: 12347
                 name: New Team Account
         '400':
-          description: Bad request - invalid parameters.
+          description: "`account.name` is missing or empty."
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                $ref: '#/components/schemas/BadRequest'
         '401':
           $ref: '#/components/responses/UNAUTHENTICATED'
         '403':
@@ -2181,11 +2222,23 @@ paths:
               example:
                 errors: Access forbidden
         '422':
-          description: Unprocessable entity - validation errors.
+          description: |-
+            The sub account wasn't created: the organization reached its sub-account limit or is
+            scheduled for deletion, or the account is invalid (e.g. a name longer than 80 characters).
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/UnprocessableEntity'
+                type: object
+                required:
+                  - errors
+                properties:
+                  errors:
+                    type: array
+                    items:
+                      type: string
+              example:
+                errors:
+                  - Accounts limit reached
     parameters:
       - $ref: '#/components/parameters/organization_id'
   '/api/organizations/{organization_id}/sub_accounts/{sub_account_id}':
@@ -2199,7 +2252,8 @@ paths:
 
         The sub account and all of its data – projects, sandboxes, emails and domains – are removed
         permanently and cannot be restored. Deleting the organization's last sub account also deletes
-        the organization.
+        the organization. If the organization is on a paid plan, its last sub account can't be deleted
+        through the API: only the organization owner can delete it, in the Mailtrap app.
 
         Rate limit: 10 requests per minute per organization.
       tags:
@@ -2304,6 +2358,16 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
               example:
                 errors: Another action in progress. Wait until it's finished
+        '422':
+          description: |-
+            The sub account is the last one of an organization on a paid plan. Only the organization
+            owner can delete it, in the Mailtrap app.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                errors: Only the organization owner can delete the organization's last sub-account. The owner can delete it in the Mailtrap app.
         '429':
           $ref: '#/components/responses/LIMIT_EXCEEDED'
     parameters:
@@ -2402,9 +2466,9 @@ components:
                   type: string
                   description: The token value with all but the last characters masked
                 expires_at:
-                  type: string
+                  type: [string, 'null']
                   format: date-time
-                  description: Api token expiration time
+                  description: Api token expiration time; null if the token does not expire
           description: Entity that has permissions to the resources
           type: object
         resources:
@@ -2493,9 +2557,23 @@ components:
           example: Incorrect API token
       example:
         error: Incorrect API token
+    BadRequest:
+      title: BadRequestResponse
+      type: object
+      required:
+        - error
+      properties:
+        status:
+          type: integer
+          example: 400
+        error:
+          type: string
+          example: Bad Request
     ErrorResponse:
       title: ErrorResponse
       type: object
+      required:
+        - errors
       properties:
         errors:
           type: string
@@ -2504,6 +2582,8 @@ components:
     UnprocessableEntity:
       title: UnprocessableEntity
       type: object
+      required:
+        - errors
       properties:
         errors:
           type: object
@@ -2533,9 +2613,8 @@ components:
           type: string
           description: Name of the user or token that created this token
         expires_at:
-          type: string
+          type: [string, 'null']
           format: date-time
-          nullable: true
           description: When the token expires (ISO 8601); null if the token does not expire
         resources:
           type: array
@@ -2569,9 +2648,8 @@ components:
           type: string
           description: Name of the user or token that created this token
         expires_at:
-          type: string
+          type: [string, 'null']
           format: date-time
-          nullable: true
           description: When the token expires (ISO 8601); null if the token does not expire
         resources:
           type: array
@@ -2626,9 +2704,8 @@ components:
           maxLength: 100
           description: Display name for the token
         expires_at:
-          type: string
+          type: [string, 'null']
           format: date-time
-          nullable: true
           description: |-
             When the token expires (ISO 8601 date-time, must be in the future).
             Must be no more than 5 years in the future.
