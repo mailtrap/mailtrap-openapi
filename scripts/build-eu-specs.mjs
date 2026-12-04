@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { readdirSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -46,7 +46,8 @@ function dropRegionUnawareSamples(source) {
   return out.join('\n');
 }
 
-mkdirSync(outDir, { recursive: true });
+rmSync(outDir, { recursive: true, force: true });
+mkdirSync(outDir);
 
 for (const file of readdirSync(srcDir).filter((name) => name.endsWith('.openapi.yml'))) {
   const source = readFileSync(join(srcDir, file), 'utf8');

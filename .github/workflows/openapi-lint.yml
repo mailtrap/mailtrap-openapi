@@ -40,8 +40,9 @@ jobs:
       - name: Check that specs-eu is up to date
         run: |
           node scripts/build-eu-specs.mjs
-          git diff --exit-code -- specs-eu || {
+          if [ -n "$(git status --porcelain -- specs-eu)" ]; then
+            git status --short -- specs-eu
             echo "::error::specs-eu is stale. Run 'node scripts/build-eu-specs.mjs' and commit the result."
             exit 1
-          }
+          fi
 
