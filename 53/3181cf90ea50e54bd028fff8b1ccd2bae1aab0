@@ -1,0 +1,19 @@
+specs/contacts.openapi.yml
+  s_68682a2ed77efd::t_1ff205c0916069 160
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "533181cf90ea50e54bd028fff8b1ccd2bae1aab0",
+  "prompts": {},
+  "sessions": {
+    "s_68682a2ed77efd": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1044bd2e-4a71-41cf-a4eb-9f2e929f3556",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Alex Shchyhol <oleksandr.shchyhol@railsware.com>"
+    }
+  }
+}

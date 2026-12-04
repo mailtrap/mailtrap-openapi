@@ -1,0 +1,43 @@
+.github/workflows/openapi-lint.yml
+  s_10283f368a61f9::t_ace09e9dddcde1 8-9,16-17,38-46
+README.md
+  s_10283f368a61f9::t_519a0cadafa056 24-35
+scripts/build-eu-specs.mjs
+  s_10283f368a61f9::t_89f17d4cc6cc49 1-55
+specs-eu/account-management.openapi.yml
+  s_10283f368a61f9::t_ece40ef0f14d60 1-1253
+specs-eu/contacts.openapi.yml
+  s_10283f368a61f9::t_91e90df1d82149 1-1727
+specs-eu/email-campaigns.openapi.yml
+  s_10283f368a61f9::t_68b1edb2b95bf6 1-1365
+specs-eu/email-sending-bulk.openapi.yml
+  s_10283f368a61f9::t_4ea24c41432d35 1-554
+specs-eu/email-sending-transactional.openapi.yml
+  s_10283f368a61f9::t_411c581cb7c9ef 1-558
+specs-eu/email-sending.openapi.yml
+  s_10283f368a61f9::t_709ffa5260be86 1-3156
+specs-eu/inbound.openapi.yml
+  s_10283f368a61f9::t_d788815f2ffb5e 1-2630
+specs-eu/sandbox-sending.openapi.yml
+  s_10283f368a61f9::t_4b8a9745b69db2 1-683
+specs-eu/sandbox.openapi.yml
+  s_10283f368a61f9::t_dfaee9ef1b73c0 1-2351
+specs-eu/templates.openapi.yml
+  s_10283f368a61f9::t_5f913f7b923188 1-922
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "307a6d09f05cadedb0d2ebddd145a74074b5c61d",
+  "prompts": {},
+  "sessions": {
+    "s_10283f368a61f9": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "66a836e2-1b6f-427b-bf8e-0b5c799e8e6b",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Volodymyr Pihol <volodymyr.pihol@railsware.com>"
+    }
+  }
+}
