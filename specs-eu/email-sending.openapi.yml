@@ -1687,37 +1687,37 @@ components:
           - key: verification
             domain: ve6wza2rbpe60x7z.mailtrap.io
             type: CNAME
-            value: smtp.mailtrap.live
+            value: smtp.mailtrap.eu
             status: pass
             name: ve6wza2rbpe60x7z
           - key: dkim1
             domain: rwmt1._domainkey.mailtrap.io
             type: CNAME
-            value: rwmt1.dkim.smtp.mailtrap.live
+            value: rwmt1.dkim.smtp.mailtrap.eu
             status: pass
             name: rwmt1._domainkey
           - key: dkim2
             domain: rwmt2._domainkey.mailtrap.io
             type: CNAME
-            value: rwmt2.dkim.smtp.mailtrap.live
+            value: rwmt2.dkim.smtp.mailtrap.eu
             status: pass
             name: rwmt2._domainkey
           - key: dmarc
             domain: _dmarc.mailtrap.io
             type: TXT
-            value: 'v=DMARC1; p=none; rua=mailto:dmarc@smtp.mailtrap.live; ruf=mailto:dmarc@smtp.mailtrap.live; rf=afrf; pct=100'
+            value: 'v=DMARC1; p=none; rua=mailto:dmarc@smtp.mailtrap.eu; ruf=mailto:dmarc@smtp.mailtrap.eu; rf=afrf; pct=100'
             status: pass
             name: _dmarc
           - key: link_verification
             domain: mt-link.mailtrap.io
             type: CNAME
-            value: t.mailtrap.live
+            value: t.mailtrap.eu
             status: pass
             name: mt-link
           - key: inbound_mx
             domain: mailtrap.io
             type: MX
-            value: inbound-mailtrap.io
+            value: inbound-mailtrap.eu
             status: pass
             name: '@'
         open_tracking_enabled: true

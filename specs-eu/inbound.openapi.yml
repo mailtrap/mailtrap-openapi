@@ -275,7 +275,7 @@ paths:
               example:
                 - id: 1
                   name: Support tickets
-                  address: "support-tickets-1a2b3c4d@inbound-mailtrap.io"
+                  address: "support-tickets-1a2b3c4d@inbound-mailtrap.eu"
                   domain_id: 892
                 - id: 2
                   name: Replies
@@ -334,7 +334,7 @@ paths:
                   value:
                     id: 1
                     name: Support tickets
-                    address: "support-tickets-1a2b3c4d@inbound-mailtrap.io"
+                    address: "support-tickets-1a2b3c4d@inbound-mailtrap.eu"
                     domain_id: 892
                 customDomain:
                   summary: Custom-domain (catch-all) inbox
@@ -524,7 +524,7 @@ paths:
                     inbox_id: 1
                     from: "sender@example.com"
                     to:
-                      - "support-tickets-1a2b3c4d@inbound-mailtrap.io"
+                      - "support-tickets-1a2b3c4d@inbound-mailtrap.eu"
                     cc: []
                     bcc: []
                     reply_to: null
@@ -869,9 +869,9 @@ paths:
                     last_message_id: "1700000000000456"
                     senders:
                       - "customer@example.com"
-                      - "support-tickets-1a2b3c4d@inbound-mailtrap.io"
+                      - "support-tickets-1a2b3c4d@inbound-mailtrap.eu"
                     recipients:
-                      - "support-tickets-1a2b3c4d@inbound-mailtrap.io"
+                      - "support-tickets-1a2b3c4d@inbound-mailtrap.eu"
                       - "customer@example.com"
                     attachments:
                       - attachment_id: att-1
@@ -969,9 +969,9 @@ paths:
                 last_message_id: "1700000000000456"
                 senders:
                   - "customer@example.com"
-                  - "support-tickets-1a2b3c4d@inbound-mailtrap.io"
+                  - "support-tickets-1a2b3c4d@inbound-mailtrap.eu"
                 recipients:
-                  - "support-tickets-1a2b3c4d@inbound-mailtrap.io"
+                  - "support-tickets-1a2b3c4d@inbound-mailtrap.eu"
                   - "customer@example.com"
                 attachments:
                   - attachment_id: att-1
@@ -996,7 +996,7 @@ paths:
                       - "<root@customer.example>"
                     from: "customer@example.com"
                     to:
-                      - "support-tickets-1a2b3c4d@inbound-mailtrap.io"
+                      - "support-tickets-1a2b3c4d@inbound-mailtrap.eu"
                     cc: []
                     bcc: []
                     reply_to: null
@@ -1030,7 +1030,7 @@ paths:
                     references:
                       - "<root@customer.example>"
                       - "<abc@customer.example>"
-                    from: "support-tickets-1a2b3c4d@inbound-mailtrap.io"
+                    from: "support-tickets-1a2b3c4d@inbound-mailtrap.eu"
                     to:
                       - "customer@example.com"
                     cc: []
@@ -1460,7 +1460,7 @@ components:
             this is a unique generated address. For a custom-domain inbox it is
             the catch-all form `*@your-domain.com`, which receives mail sent to
             any address on that domain.
-          example: "support-tickets-1a2b3c4d@inbound-mailtrap.io"
+          example: "support-tickets-1a2b3c4d@inbound-mailtrap.eu"
         domain_id:
           type: integer
           description: |
@@ -1580,7 +1580,7 @@ components:
           items:
             type: string
           example:
-            - "support-tickets-1a2b3c4d@inbound-mailtrap.io"
+            - "support-tickets-1a2b3c4d@inbound-mailtrap.eu"
         cc:
           type: array
           items:
@@ -1945,14 +1945,14 @@ components:
             type: string
           example:
             - "customer@example.com"
-            - "support-tickets-1a2b3c4d@inbound-mailtrap.io"
+            - "support-tickets-1a2b3c4d@inbound-mailtrap.eu"
         recipients:
           type: array
           description: Distinct `to`/`cc`/`bcc` addresses across the accessible messages.
           items:
             type: string
           example:
-            - "support-tickets-1a2b3c4d@inbound-mailtrap.io"
+            - "support-tickets-1a2b3c4d@inbound-mailtrap.eu"
             - "customer@example.com"
         attachments:
           type: array
@@ -2032,7 +2032,7 @@ components:
           items:
             type: string
           example:
-            - "support-tickets-1a2b3c4d@inbound-mailtrap.io"
+            - "support-tickets-1a2b3c4d@inbound-mailtrap.eu"
         cc:
           type: array
           items:

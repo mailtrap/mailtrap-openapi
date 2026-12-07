@@ -24,8 +24,9 @@ The specifications are located in the `specs/` directory:
 ## EU region
 
 `specs-eu/` holds the same specifications for accounts in the EU region: EU hosts (`eu.mailtrap.io`,
-`send.api.eu.mailtrap.io`, `bulk.api.eu.mailtrap.io`, `sandbox.api.eu.mailtrap.io`) and cURL samples only, until the
-SDKs can target the EU region. The files are generated, so edit `specs/` and run:
+`send.api.eu.mailtrap.io`, `bulk.api.eu.mailtrap.io`, `sandbox.api.eu.mailtrap.io`), EU DNS record targets
+(`mailtrap.eu`) and inbound addresses (`inbound-mailtrap.eu`), and cURL samples only, until the SDKs can target the EU
+region. The files are generated, so edit `specs/` and run:
 
 ```bash
 node scripts/build-eu-specs.mjs

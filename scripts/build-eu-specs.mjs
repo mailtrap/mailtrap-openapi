@@ -11,6 +11,8 @@ const hostRules = [
   [/\b(send|bulk|sandbox)\.api\.mailtrap\.io\b/g, '$1.api.eu.mailtrap.io'],
   [/https:\/\/mailtrap\.io(?!\/(?:wp-content|terms|privacy)\b)/g, 'https://eu.mailtrap.io'],
   [/`mailtrap\.io`/g, '`eu.mailtrap.io`'],
+  [/\bmailtrap\.live\b/g, 'mailtrap.eu'],
+  [/\binbound-mailtrap\.io\b/g, 'inbound-mailtrap.eu'],
 ];
 
 const regionAwareSampleLangs = new Set(['shell']);
