@@ -9,6 +9,7 @@ const outDir = join(root, 'specs-eu');
 
 const hostRules = [
   [/\b(send|bulk|sandbox)\.api\.mailtrap\.io\b/g, '$1.api.eu.mailtrap.io'],
+  [/\binbound\.smtp\.mailtrap\.io\b/g, 'inbound.smtp.eu.mailtrap.io'],
   [/https:\/\/mailtrap\.io(?!\/(?:wp-content|terms|privacy)\b)/g, 'https://eu.mailtrap.io'],
   [/`mailtrap\.io`/g, '`eu.mailtrap.io`'],
   [/\bmailtrap\.live\b/g, 'mailtrap.eu'],

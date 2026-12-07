@@ -1717,7 +1717,7 @@ components:
           - key: inbound_mx
             domain: mailtrap.io
             type: MX
-            value: inbound-mailtrap.eu
+            value: inbound.smtp.eu.mailtrap.io
             status: pass
             name: '@'
         open_tracking_enabled: true
