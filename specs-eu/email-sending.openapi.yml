@@ -189,6 +189,16 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+        '422':
+          description: The domain can't be deleted while inbound inboxes use it.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UnprocessableEntity'
+              example:
+                errors:
+                  base:
+                    - Can't delete the domain because there are inbound inboxes depending on it.
 
     patch:
       summary: Update domain
@@ -289,7 +299,31 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
         '422':
-          $ref: '#/components/responses/UnprocessableEntity'
+          description: |-
+            The instructions weren't sent: the email address is invalid, or the domain is blocked
+            although its DNS records are verified. Each key holds a single message.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - errors
+                properties:
+                  errors:
+                    type: object
+                    additionalProperties:
+                      type: string
+              examples:
+                invalid_email:
+                  summary: The email address is invalid
+                  value:
+                    errors:
+                      email: Invalid email address
+                domain_not_eligible:
+                  summary: The domain is blocked
+                  value:
+                    errors:
+                      base: Domain is not eligible to send emails
 
   /api/domains/{domain_id}/company_info:
     get:
@@ -2104,6 +2138,8 @@ components:
       description: |-
         Validation errors per field. Keys are attribute names; values are arrays of human-readable messages.
         Some endpoints may also return a `base` key with general validation errors.
+      required:
+        - errors
       properties:
         errors:
           type: object
@@ -2204,15 +2240,12 @@ components:
                 type: string
                 enum: [delivered, not_delivered, enqueued, opted_out]
               subject:
-                type: string
-                nullable: true
+                type: [string, 'null']
               rfc_message_id:
-                type: string
-                nullable: true
+                type: [string, 'null']
                 description: Value of the RFC 5322 `Message-ID` header.
               in_reply_to:
-                type: string
-                nullable: true
+                type: [string, 'null']
                 description: Value of the RFC 5322 `In-Reply-To` header.
               references:
                 type: array
@@ -2220,8 +2253,7 @@ components:
                   type: string
                 description: Values of the RFC 5322 `References` header.
               thread_id:
-                type: string
-                nullable: true
+                type: [string, 'null']
                 description: |
                   ID of the inbound thread this message belongs to, or null if
                   the message is not part of one. Use it with the Inbound
@@ -2234,23 +2266,20 @@ components:
                 type: string
                 format: date-time
               client_ip:
-                type: string
-                nullable: true
+                type: [string, 'null']
               category:
-                type: string
-                nullable: true
+                type: [string, 'null']
               custom_variables:
-                type: object
+                type: [object, 'null']
               sending_stream:
                 type: string
                 enum: [transactional, bulk]
               sending_domain_id:
                 type: integer
               template_id:
-                type: integer
-                nullable: true
+                type: [integer, 'null']
               template_variables:
-                type: object
+                type: [object, 'null']
               opens_count:
                 type: integer
               clicks_count:
@@ -2259,9 +2288,8 @@ components:
           type: integer
           description: Total number of messages matching the filters (before pagination).
         next_page_cursor:
-          type: string
+          type: [string, 'null']
           format: uuid
-          nullable: true
           description: Message UUID to use as search_after for the next page. Null if no more pages.
       example:
         messages:
@@ -2292,7 +2320,7 @@ components:
             sending_stream: transactional
             sending_domain_id: 3938
             template_id: null
-            template_variables: {}
+            template_variables: null
             opens_count: 0
             clicks_count: 0
         total_count: 150
@@ -2308,15 +2336,12 @@ components:
           type: string
           enum: [delivered, not_delivered, enqueued, opted_out]
         subject:
-          type: string
-          nullable: true
+          type: [string, 'null']
         rfc_message_id:
-          type: string
-          nullable: true
+          type: [string, 'null']
           description: Value of the RFC 5322 `Message-ID` header.
         in_reply_to:
-          type: string
-          nullable: true
+          type: [string, 'null']
           description: Value of the RFC 5322 `In-Reply-To` header.
         references:
           type: array
@@ -2324,8 +2349,7 @@ components:
             type: string
           description: Values of the RFC 5322 `References` header.
         thread_id:
-          type: string
-          nullable: true
+          type: [string, 'null']
           description: |
             ID of the inbound thread this message belongs to, or null if the
             message is not part of one. Use it with the Inbound Threads
@@ -2338,23 +2362,20 @@ components:
           type: string
           format: date-time
         client_ip:
-          type: string
-          nullable: true
+          type: [string, 'null']
         category:
-          type: string
-          nullable: true
+          type: [string, 'null']
         custom_variables:
-          type: object
+          type: [object, 'null']
         sending_stream:
           type: string
           enum: [transactional, bulk]
         sending_domain_id:
           type: integer
         template_id:
-          type: integer
-          nullable: true
+          type: [integer, 'null']
         template_variables:
-          type: object
+          type: [object, 'null']
         opens_count:
           type: integer
         clicks_count:
@@ -2521,14 +2542,11 @@ components:
       additionalProperties: false
       properties:
         sending_ip:
-          type: string
-          nullable: true
+          type: [string, 'null']
         recipient_mx:
-          type: string
-          nullable: true
+          type: [string, 'null']
         email_service_provider:
-          type: string
-          nullable: true
+          type: [string, 'null']
       example:
         sending_ip: 192.0.2.1
         recipient_mx: gmail-smtp-in.l.google.com
@@ -2540,8 +2558,7 @@ components:
       additionalProperties: false
       properties:
         web_ip_address:
-          type: string
-          nullable: true
+          type: [string, 'null']
       example:
         web_ip_address: 198.51.100.50
 
@@ -2551,11 +2568,9 @@ components:
       additionalProperties: false
       properties:
         click_url:
-          type: string
-          nullable: true
+          type: [string, 'null']
         web_ip_address:
-          type: string
-          nullable: true
+          type: [string, 'null']
       example:
         click_url: 'https://example.com/track/click/abc123'
         web_ip_address: 198.51.100.50
@@ -2566,23 +2581,17 @@ components:
       additionalProperties: false
       properties:
         sending_ip:
-          type: string
-          nullable: true
+          type: [string, 'null']
         recipient_mx:
-          type: string
-          nullable: true
+          type: [string, 'null']
         email_service_provider:
-          type: string
-          nullable: true
+          type: [string, 'null']
         email_service_provider_status:
-          type: string
-          nullable: true
+          type: [string, 'null']
         email_service_provider_response:
-          type: string
-          nullable: true
+          type: [string, 'null']
         bounce_category:
-          type: string
-          nullable: true
+          type: [string, 'null']
       example:
         sending_ip: 192.0.2.1
         recipient_mx: mx.example.com
@@ -2597,8 +2606,7 @@ components:
       additionalProperties: false
       properties:
         spam_feedback_type:
-          type: string
-          nullable: true
+          type: [string, 'null']
       example:
         spam_feedback_type: abuse
 
@@ -2608,8 +2616,7 @@ components:
       additionalProperties: false
       properties:
         web_ip_address:
-          type: string
-          nullable: true
+          type: [string, 'null']
       example:
         web_ip_address: 198.51.100.50
 
@@ -2619,8 +2626,7 @@ components:
       additionalProperties: false
       properties:
         reject_reason:
-          type: string
-          nullable: true
+          type: [string, 'null']
       example:
         reject_reason: Policy rejection
 
