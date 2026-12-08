@@ -165,6 +165,10 @@ paths:
         design and audience over one or more updates, then schedule or start it via the dedicated
         `schedule`/`start` action endpoints.
 
+        The audience of a campaign whose `audience_type` is `one_time_import` can't be changed
+        through the API: an update that sends `contact_list_ids` or `contact_segment_ids`, even an
+        empty array, returns `422`.
+
         Only `draft` campaigns can be updated — editing a campaign that is already scheduled/sending
         returns `422`.
       tags:
@@ -938,6 +942,22 @@ components:
             type: integer
             format: int64
           example: [12]
+        audience_type:
+          type: string
+          description: |-
+            Where the campaign's recipients come from:
+
+            - `lists_segments`: the contact lists and segments in `contact_list_ids` and
+              `contact_segment_ids`. Also the value for a campaign with no audience yet.
+            - `one_time_import`: contacts imported from a file for this campaign in the Mailtrap
+              app. `contact_list_ids` and `contact_segment_ids` are empty, and the audience can't be
+              changed through the API.
+            - `legacy_csv`: recipients uploaded as a CSV file with the campaign.
+          example: lists_segments
+          enum:
+            - lists_segments
+            - one_time_import
+            - legacy_csv
         delivery_mode:
           type: string
           description: |-
