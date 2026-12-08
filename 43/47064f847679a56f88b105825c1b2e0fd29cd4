@@ -1,0 +1,21 @@
+specs-eu/email-campaigns.openapi.yml
+  s_56c593c742a598::t_cd4cd20ea51049 168-171,945-960
+specs/email-campaigns.openapi.yml
+  s_56c593c742a598::t_3abe20d55e3cbb 603-606,2510-2525
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "4347064f847679a56f88b105825c1b2e0fd29cd4",
+  "prompts": {},
+  "sessions": {
+    "s_56c593c742a598": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3216840d-fe92-44a3-a1e5-2c7b0f9e5a93",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Alex Shchyhol <oleksandr.shchyhol@railsware.com>"
+    }
+  }
+}
