@@ -5,12 +5,16 @@ on:
     branches: [ dev, main ]
     paths:
       - 'specs/**'
+      - 'specs-eu/**'
+      - 'scripts/build-eu-specs.mjs'
       - '.github/workflows/openapi-lint.yml'
       - '.spectral.yaml'
   pull_request:
     branches: [ dev, main ]
     paths:
       - 'specs/**'
+      - 'specs-eu/**'
+      - 'scripts/build-eu-specs.mjs'
       - '.github/workflows/openapi-lint.yml'
       - '.spectral.yaml'
 
@@ -31,5 +35,14 @@ jobs:
         run: npm install -g @stoplight/spectral-cli
 
       - name: Lint OpenAPI Specs
-        run: spectral lint "specs/*.openapi.yml" --verbose
+        run: spectral lint "specs/*.openapi.yml" "specs-eu/*.openapi.yml" --verbose
+
+      - name: Check that specs-eu is up to date
+        run: |
+          node scripts/build-eu-specs.mjs
+          if [ -n "$(git status --porcelain -- specs-eu)" ]; then
+            git status --short -- specs-eu
+            echo "::error::specs-eu is stale. Run 'node scripts/build-eu-specs.mjs' and commit the result."
+            exit 1
+          fi
 

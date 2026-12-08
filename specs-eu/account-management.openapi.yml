@@ -1,0 +1,1316 @@
+openapi: 3.1.0
+info:
+  description: Account management and administration
+  version: 2.0.0
+  title: Account Management
+  contact:
+    name: Mailtrap
+    url: 'https://docs.mailtrap.io'
+    email: support@mailtrap.io
+  license:
+    name: Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
+    url: 'https://creativecommons.org/licenses/by-sa/4.0/'
+security:
+  - HeaderAuth: []
+  - BearerAuth: []
+servers:
+  - description: Mailtrap API
+    url: 'https://eu.mailtrap.io'
+tags:
+  - name: Accounts
+    x-page-title: Accounts
+
+  - name: Account Accesses
+    x-page-title: Access Control
+
+  - name: API Tokens
+    x-page-title: API Tokens
+
+  - name: Permissions
+    x-page-title: Permissions
+
+  - name: Billing
+    x-page-title: Billing
+
+  - name: Organizations
+    x-page-title: Organizations
+paths:
+  /api/accounts:
+    get:
+      operationId: getAllAccounts
+      summary: List account(s) you have access to
+      description: |
+        This endpoint returns account details for the authenticated user. If you are using [Organizations and Sub-Accounts](https://docs.mailtrap.io/account-and-organization/management/organization-and-sub-accounts) and the API token was created at the organization level, the response will include all accounts within the organization.
+      tags:
+        - Accounts
+      x-codeSamples:
+        - lang: shell
+          label: 'cURL'
+          source: |
+            curl -X GET https://eu.mailtrap.io/api/accounts \
+              -H 'Authorization: Bearer YOUR_API_KEY'
+      responses:
+        '200':
+          description: 'Returns the list of accounts to which the API token has access. **access_levels** can return 1000 (account owner), 100 (admin), 10 (viewer).'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: integer
+                    name:
+                      type: string
+                    access_levels:
+                      type: array
+                      items:
+                        type: integer
+              example:
+                - id: 26730
+                  name: James
+                  access_levels:
+                    - 100
+                - id: 26731
+                  name: John
+                  access_levels:
+                    - 1000
+        '401':
+          $ref: '#/components/responses/UNAUTHENTICATED'
+  '/api/account_accesses':
+    get:
+      operationId: getAllUsersInAccount
+      summary: List User & Invite account accesses
+      description: |-
+        Get list of account accesses for which `specifier_type` is `User` or `Invite`. You have to have
+        account admin/owner permissions for this endpoint to work.
+
+        If you specify `project_ids`, `sandbox_ids` or `domain_ids`, the endpoint will return account
+        accesses for these resources.
+      tags:
+        - Account Accesses
+      x-codeSamples:
+        - lang: shell
+          label: 'cURL'
+          source: |
+            curl -X GET https://eu.mailtrap.io/api/account_accesses \
+              -H 'Authorization: Bearer YOUR_API_KEY'
+      parameters:
+        - name: project_ids
+          description: The identifiers of the projects for which to include the results
+          in: query
+          schema:
+            type: array
+            items:
+              type: string
+            example:
+              - '3938'
+        - name: sandbox_ids
+          description: The identifiers of the sandboxes for which to include the results
+          in: query
+          schema:
+            type: array
+            items:
+              type: string
+            example:
+              - '3757'
+        - schema:
+            type: array
+            items:
+              type: string
+            example:
+              - '3883'
+          in: query
+          name: domain_ids
+          description: The identifiers of the domains for which to include the results
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AccountAccess'
+        '401':
+          $ref: '#/components/responses/UNAUTHENTICATED'
+        '403':
+          $ref: '#/components/responses/PERMISSION_DENIED'
+  '/api/account_accesses/{account_access_id}':
+    delete:
+      operationId: deleteAccountAccessById
+      summary: Remove account access
+      description: |-
+        If specifier type is User, it removes user permissions.
+
+        If specifier type is Invite or ApiToken, it removes specifier along with permissions.
+
+        You have to be an account admin/owner for this endpoint to work.
+      tags:
+        - Account Accesses
+      x-codeSamples:
+        - lang: shell
+          label: 'cURL'
+          source: |
+            curl -X DELETE https://eu.mailtrap.io/api/account_accesses/{account_access_id} \
+              -H 'Authorization: Bearer YOUR_API_KEY'
+      responses:
+        '200':
+          description: Returns confirmation of successful deletion and id of the deleted access.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+              example:
+                id: 2981
+        '401':
+          $ref: '#/components/responses/UNAUTHENTICATED'
+        '403':
+          $ref: '#/components/responses/PERMISSION_DENIED'
+        '404':
+          $ref: '#/components/responses/NOT_FOUND'
+        '422':
+          description: The access belongs to the account owner, who can't be removed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                errors: You can not remove the owner of the account
+    parameters:
+      - schema:
+          type: integer
+          format: int64
+          minimum: 1
+          example: 4788
+        name: account_access_id
+        in: path
+        description: Unique account access ID
+        required: true
+  '/api/account_accesses/{account_access_id}/permissions/bulk':
+    put:
+      operationId: updateUserPermissions
+      summary: Manage user or token permissions
+      description: |-
+        Manage user or token permissions. For this endpoint, you should send an array of objects (in JSON format) as the body of the request.
+        If you send a combination of **resource_type** and **resource_id** that already exists, the permission is **updated**.
+        If the combination doesn't exist, the permission is **created**.
+        Permissions of an expired API token cannot be updated; such requests are rejected with a 422 error.
+      tags:
+        - Permissions
+      x-codeSamples:
+        - lang: shell
+          label: 'cURL'
+          source: |
+            curl -X PUT https://eu.mailtrap.io/api/account_accesses/{account_access_id}/permissions/bulk \
+              -H 'Authorization: Bearer YOUR_API_KEY' \
+              -H 'Content-Type: application/json' \
+              -d '{
+                "permissions": [
+                  {"resource_id": "3281", "resource_type": "account", "access_level": "viewer"}
+                ]
+              }'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                permissions:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      resource_id:
+                        type: string
+                      resource_type:
+                        type: string
+                        enum:
+                          - account
+                          - billing
+                          - project
+                          - sandbox
+                          - domain
+                          - email_campaign_permission_scope
+                      access_level:
+                        type: string
+                        additionalProperties:
+                          type:
+                            - string
+                            - integer
+                        description: |-
+                          Use a number or string. The higher the number, the more rights the specifier has:
+                          - 100 or "admin"
+                          - 10 or "viewer"
+                      _destroy:
+                        type: boolean
+                        description: '(Optional) If true, instead of creating/updating the permission, it destroys it.'
+            example:
+              permissions:
+                - resource_id: '3281'
+                  resource_type: account
+                  access_level: viewer
+                - resource_id: '3809'
+                  resource_type: sandbox
+                  _destroy: true
+      responses:
+        '200':
+          description: Returns message about successful update of permissions.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+              example:
+                message: Permissions have been updated!
+        '401':
+          $ref: '#/components/responses/UNAUTHENTICATED'
+        '403':
+          $ref: '#/components/responses/PERMISSION_DENIED'
+        '404':
+          $ref: '#/components/responses/NOT_FOUND'
+        '422':
+          description: |-
+            The permissions can't be updated: the access belongs to the account owner or to an expired
+            API token, a permission names a resource that doesn't exist or an invalid or owner access
+            level, or the update would leave the access with no permissions or with billing as its only
+            permission in an organization without the Organizations and Sub-Accounts feature.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                errors: You can't update the permissions of an account owner
+    parameters:
+      - schema:
+          type: integer
+          format: int64
+          minimum: 1
+          example: 5142
+        name: account_access_id
+        in: path
+        required: true
+        description: Unique account access ID
+  '/api/permissions/resources':
+    get:
+      operationId: getResources
+      summary: Get resources
+      description: 'Get all resources in your account (Sandboxes, Projects, Domains, Email Campaigns, Billing and Account itself) to which the token has admin access.'
+      tags:
+        - Permissions
+      x-codeSamples:
+        - lang: shell
+          label: 'cURL'
+          source: |
+            curl -X GET https://eu.mailtrap.io/api/permissions/resources \
+              -H 'Authorization: Bearer YOUR_API_KEY'
+      responses:
+        '200':
+          description: |-
+            Returns the resources nested according to their hierarchy.
+
+            - **access_level** in this response represents the access level of the token used to make the request.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PermissionResourceNode'
+              example:
+                - id: 1774100
+                  name: Account
+                  type: account
+                  access_level: 100
+                  resources:
+                    - id: 1774100
+                      name: Templates
+                      type: email_template_permission_scope
+                      access_level: 100
+                      resources: []
+                    - id: 2550469
+                      name: My Project
+                      type: project
+                      access_level: 100
+                      resources:
+                        - id: 4117907
+                          name: My Sandbox
+                          type: sandbox
+                          access_level: 100
+                          resources: []
+        '401':
+          $ref: '#/components/responses/UNAUTHENTICATED'
+        '403':
+          $ref: '#/components/responses/PERMISSION_DENIED'
+  '/api/api_tokens':
+    get:
+      operationId: listApiTokens
+      summary: List API tokens
+      description: Returns all API tokens visible to the current API token.
+      tags:
+        - API Tokens
+      x-codeSamples:
+        - lang: shell
+          label: cURL
+          source: |
+            curl -X GET https://eu.mailtrap.io/api/api_tokens \
+              -H 'Authorization: Bearer YOUR_API_KEY'
+      responses:
+        '200':
+          description: List of API tokens
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ApiToken'
+        '401':
+          $ref: '#/components/responses/UNAUTHENTICATED'
+    post:
+      operationId: createApiToken
+      summary: Create API token
+      description: |-
+        Creates a new API token for the account with the given name and resource permissions.
+        Unless `expires_at` is provided, the token expires 1 year after creation.
+        Pass `"expires_at": null` to create a token that never expires.
+        `expires_at` must be in the future and no more than 5 years ahead;
+        past or unparseable values are rejected with a 422 error.
+      tags:
+        - API Tokens
+      x-codeSamples:
+        - lang: shell
+          label: cURL
+          source: |
+            curl -X POST https://eu.mailtrap.io/api/api_tokens \
+              -H 'Authorization: Bearer YOUR_API_KEY' \
+              -H 'Content-Type: application/json' \
+              -d '{
+                "name": "My API Token",
+                "expires_at": "2027-06-01T00:00:00Z",
+                "resources": [
+                  {"resource_type": "account", "resource_id": 3229, "access_level": 100}
+                ]
+              }'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateApiTokenRequest'
+      responses:
+        '200':
+          description: Created API token (includes full token value once)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiTokenWithToken'
+        '401':
+          $ref: '#/components/responses/UNAUTHENTICATED'
+        '403':
+          $ref: '#/components/responses/PERMISSION_DENIED'
+        '422':
+          description: |-
+            The token wasn't created. Validation errors of the token itself (no permissions, the
+            account's active token limit, the name or expiration) come per attribute; an invalid
+            permission (an unknown resource, an invalid or owner access level) comes as a single
+            message.
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/UnprocessableEntity'
+                  - $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                validation_errors:
+                  summary: The token is invalid
+                  value:
+                    errors:
+                      base:
+                        - No permissions selected. Please choose at least one.
+                invalid_permission:
+                  summary: A permission is invalid
+                  value:
+                    errors: "Resource of type 'project' and ID #123 not found"
+  '/api/api_tokens/{id}':
+    get:
+      operationId: getApiToken
+      summary: Get API token
+      description: Returns a single API token by id.
+      tags:
+        - API Tokens
+      x-codeSamples:
+        - lang: shell
+          label: cURL
+          source: |
+            curl -X GET https://eu.mailtrap.io/api/api_tokens/{id} \
+              -H 'Authorization: Bearer YOUR_API_KEY'
+      parameters:
+        - $ref: '#/components/parameters/api_token_id'
+      responses:
+        '200':
+          description: API token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiToken'
+        '401':
+          $ref: '#/components/responses/UNAUTHENTICATED'
+        '404':
+          $ref: '#/components/responses/NOT_FOUND'
+    delete:
+      operationId: deleteApiToken
+      summary: Delete API token
+      description: Permanently deletes an API token.
+      tags:
+        - API Tokens
+      x-codeSamples:
+        - lang: shell
+          label: cURL
+          source: |
+            curl -X DELETE https://eu.mailtrap.io/api/api_tokens/{id} \
+              -H 'Authorization: Bearer YOUR_API_KEY'
+      parameters:
+        - $ref: '#/components/parameters/api_token_id'
+      responses:
+        '204':
+          description: Token deleted (no body)
+        '401':
+          $ref: '#/components/responses/UNAUTHENTICATED'
+        '403':
+          $ref: '#/components/responses/PERMISSION_DENIED'
+        '404':
+          $ref: '#/components/responses/NOT_FOUND'
+  '/api/api_tokens/{id}/reset':
+    post:
+      operationId: resetApiToken
+      summary: Reset API token
+      description: |
+        Expires the requested token and creates a new token with the same permissions.
+        The old token stops working after a short grace period. The response includes
+        the new token value (store it securely; it is only returned once).
+        Unless `expires_at` is provided, the new token expires 1 year after the reset.
+        Pass `"expires_at": null` to create a token that never expires.
+        `expires_at` must be in the future and no more than 5 years ahead;
+        past or unparseable values are rejected with a 422 error.
+        Tokens that have already expired cannot be reset (returns a 422 error).
+        To reset a different token, the calling token must have Admin access to
+        everything that token can access; otherwise the request is rejected with
+        a 403 error.
+      tags:
+        - API Tokens
+      x-codeSamples:
+        - lang: shell
+          label: cURL
+          source: |
+            curl -X POST https://eu.mailtrap.io/api/api_tokens/{id}/reset \
+              -H 'Authorization: Bearer YOUR_API_KEY' \
+              -H 'Content-Type: application/json' \
+              -d '{"expires_at": "2027-06-01T00:00:00Z"}'
+      parameters:
+        - $ref: '#/components/parameters/api_token_id'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                expires_at:
+                  type: [string, 'null']
+                  format: date-time
+                  description: |-
+                    When the new token expires (ISO 8601 date-time, must be in the future).
+                    Must be no more than 5 years in the future.
+                    If omitted, the new token expires 1 year after the reset.
+                    Pass null to create a token that never expires.
+                    Past or unparseable values are rejected with a 422 error.
+            example:
+              expires_at: '2027-06-01T00:00:00Z'
+      responses:
+        '200':
+          description: New API token (includes full token value once)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiTokenWithToken'
+        '401':
+          $ref: '#/components/responses/UNAUTHENTICATED'
+        '403':
+          $ref: '#/components/responses/PERMISSION_DENIED'
+        '404':
+          $ref: '#/components/responses/NOT_FOUND'
+        '422':
+          $ref: '#/components/responses/UNPROCESSABLE_ENTITY'
+  '/api/billing/usage':
+    get:
+      operationId: getAccountBillingUsage
+      summary: Get current billing cycle usage
+      description: Get current billing cycle usage for Email Sandbox, Email Live Sending, and Email Marketing.
+      tags:
+        - Billing
+      x-codeSamples:
+        - lang: shell
+          label: 'cURL'
+          source: |
+            curl -X GET https://eu.mailtrap.io/api/billing/usage \
+              -H 'Authorization: Bearer YOUR_API_KEY'
+      responses:
+        '200':
+          description: Returns an object with current billing cycle usage for Email Sandbox, Email Live Sending, and Email Marketing if available.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  billing:
+                    type: object
+                    properties:
+                      cycle_start:
+                        type: string
+                        format: date-time
+                      cycle_end:
+                        type: string
+                        format: date-time
+                  testing:
+                    type: object
+                    properties:
+                      plan:
+                        type: object
+                        properties:
+                          name:
+                            type: string
+                      usage:
+                        type: object
+                        properties:
+                          sent_messages_count:
+                            type: object
+                            properties:
+                              current:
+                                type: integer
+                              limit:
+                                type: integer
+                          forwarded_messages_count:
+                            type: object
+                            properties:
+                              current:
+                                type: integer
+                              limit:
+                                type: integer
+                  sending:
+                    type: object
+                    properties:
+                      plan:
+                        type: object
+                        properties:
+                          name:
+                            type: string
+                      usage:
+                        type: object
+                        properties:
+                          sent_messages_count:
+                            type: object
+                            properties:
+                              current:
+                                type: integer
+                              limit:
+                                type: integer
+                  marketing:
+                    type: object
+                    properties:
+                      plan:
+                        type: object
+                        properties:
+                          name:
+                            type: string
+                      usage:
+                        type: object
+                        properties:
+                          sent_messages_count:
+                            type: object
+                            properties:
+                              current:
+                                type: integer
+                              limit:
+                                type: integer
+              example:
+                billing:
+                  cycle_start: '2024-02-15T21:11:59.624Z'
+                  cycle_end: '2024-02-15T21:11:59.624Z'
+                testing:
+                  plan:
+                    name: Individual
+                  usage:
+                    sent_messages_count:
+                      current: 1234
+                      limit: 5000
+                    forwarded_messages_count:
+                      current: 0
+                      limit: 100
+                sending:
+                  plan:
+                    name: Basic 10K
+                  usage:
+                    sent_messages_count:
+                      current: 6789
+                      limit: 10000
+                marketing:
+                  plan:
+                    name: Marketing Pro
+                  usage:
+                    sent_messages_count:
+                      current: 1500
+                      limit: 10000
+        '401':
+          $ref: '#/components/responses/UNAUTHENTICATED'
+        '403':
+          $ref: '#/components/responses/PERMISSION_DENIED'
+  '/api/organizations/{organization_id}/sub_accounts':
+    get:
+      operationId: getOrganizationSubAccounts
+      summary: Get organization sub accounts
+      description: Get a list of sub accounts for the specified organization. You must have sub account management permissions for this organization.
+      tags:
+        - Organizations
+      x-codeSamples:
+        - lang: shell
+          label: 'cURL'
+          source: |
+            curl -X GET https://eu.mailtrap.io/api/organizations/{organization_id}/sub_accounts \
+              -H 'Authorization: Bearer YOUR_API_KEY'
+      responses:
+        '200':
+          description: Returns the list of sub accounts belonging to the organization.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SubAccount'
+              example:
+                - id: 12345
+                  name: Development Team Account
+                - id: 12346
+                  name: QA Team Account
+        '401':
+          $ref: '#/components/responses/UNAUTHENTICATED'
+        '403':
+          description: Insufficient organization permissions or wrong organization.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PermissionsDeniedResponse'
+              example:
+                errors: Access forbidden
+    post:
+      operationId: createOrganizationSubAccount
+      summary: Create organization sub account
+      description: Create a new sub account under the specified organization. You must have sub account management permissions for this organization.
+      tags:
+        - Organizations
+      x-codeSamples:
+        - lang: shell
+          label: 'cURL'
+          source: |
+            curl -X POST https://eu.mailtrap.io/api/organizations/{organization_id}/sub_accounts \
+              -H 'Authorization: Bearer YOUR_API_KEY' \
+              -H 'Content-Type: application/json' \
+              -d '{
+                "account": {
+                  "name": "New Team Account"
+                }
+              }'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - account
+              properties:
+                account:
+                  type: object
+                  required:
+                    - name
+                  properties:
+                    name:
+                      type: string
+                      description: Name of the sub account to create
+                      example: New Team Account
+      responses:
+        '200':
+          description: Sub account created successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SubAccount'
+              example:
+                id: 12347
+                name: New Team Account
+        '400':
+          description: "`account.name` is missing or empty."
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BadRequest'
+        '401':
+          $ref: '#/components/responses/UNAUTHENTICATED'
+        '403':
+          description: Insufficient organization permissions or wrong organization.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PermissionsDeniedResponse'
+              example:
+                errors: Access forbidden
+        '422':
+          description: |-
+            The sub account wasn't created: the organization reached its sub-account limit or is
+            scheduled for deletion, or the account is invalid (e.g. a name longer than 80 characters).
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - errors
+                properties:
+                  errors:
+                    type: array
+                    items:
+                      type: string
+              example:
+                errors:
+                  - Accounts limit reached
+    parameters:
+      - $ref: '#/components/parameters/organization_id'
+  '/api/organizations/{organization_id}/sub_accounts/{sub_account_id}':
+    delete:
+      operationId: deleteOrganizationSubAccount
+      summary: Delete organization sub account
+      description: |-
+        Delete a sub account of the specified organization. You must have admin permissions for the
+        organization; sub account management permissions are not enough. The organization must also
+        have the Organization & Sub-accounts feature enabled.
+
+        The sub account and all of its data – projects, sandboxes, emails and domains – are removed
+        permanently and cannot be restored. Deleting the organization's last sub account also deletes
+        the organization. If the organization is on a paid plan, its last sub account can't be deleted
+        through the API: only the organization owner can delete it, in the Mailtrap app.
+
+        Rate limit: 10 requests per minute per organization.
+      tags:
+        - Organizations
+      x-codeSamples:
+        - lang: shell
+          label: 'cURL'
+          source: |
+            curl -X DELETE https://eu.mailtrap.io/api/organizations/{organization_id}/sub_accounts/{sub_account_id} \
+              -H 'Authorization: Bearer YOUR_API_KEY'
+      responses:
+        '204':
+          description: Sub account deleted successfully. No content is returned.
+        '401':
+          $ref: '#/components/responses/UNAUTHENTICATED'
+        '403':
+          description: |-
+            Insufficient organization permissions, wrong organization, or the Organization &
+            Sub-accounts feature is disabled for this organization.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PermissionsDeniedResponse'
+              example:
+                errors: Access forbidden
+        '404':
+          $ref: '#/components/responses/NOT_FOUND'
+        '409':
+          description: Another deletion of the same sub account is already in progress.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                errors: Another action in progress. Wait until it's finished
+        '422':
+          description: |-
+            The sub account is the last one of an organization on a paid plan. Only the organization
+            owner can delete it, in the Mailtrap app.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                errors: Only the organization owner can delete the organization's last sub-account. The owner can delete it in the Mailtrap app.
+        '429':
+          $ref: '#/components/responses/LIMIT_EXCEEDED'
+    parameters:
+      - $ref: '#/components/parameters/organization_id'
+      - $ref: '#/components/parameters/sub_account_id'
+components:
+  schemas:
+    SubAccount:
+      title: SubAccount
+      description: Represents a sub account within an organization
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 12345
+          description: The unique identifier of the sub account
+        name:
+          type: string
+          example: Development Team Account
+          description: The name of the sub account
+    PermissionResourceNode:
+      title: Permission resource node
+      description: |
+        Nested resource tree for permission management. `type` values include `account`, `project`, `sandbox`,
+        `domain`, `email_template_permission_scope`, `email_campaign_permission_scope`, and others.
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        type:
+          type: string
+        access_level:
+          type: integer
+        resources:
+          type: array
+          items:
+            $ref: '#/components/schemas/PermissionResourceNode'
+    AccountAccess:
+      title: AccountAccess
+      description: Assigns resource-specific permissions to a specifier.
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 42
+          description: The unique identifier of the account access
+        specifier_type:
+          type: string
+          enum:
+            - User
+            - Invite
+            - ApiToken
+          example: User
+          description: The type of the specifier that has permissions to the resources
+        specifier:
+          anyOf:
+            - description: Describes a specifier of type `User`
+              properties:
+                id:
+                  type: integer
+                  description: User unique identifier
+                email:
+                  type: string
+                  format: email
+                  description: User email
+                name:
+                  type: string
+                  description: User name
+                two_factor_authentication_enabled:
+                  type: boolean
+                  description: Indicates whether two-factor authentication (2FA) is enabled for the user
+            - description: Describes a specifier of type `Invite`
+              properties:
+                id:
+                  type: integer
+                  description: Invite unique identifier
+                email:
+                  type: string
+                  format: email
+                  description: Email of the invited user
+            - description: Describes a specifier of type `ApiToken`
+              properties:
+                id:
+                  type: integer
+                  description: Api token unique identifier
+                name:
+                  type: string
+                  description: Api token name
+                author_name:
+                  type: string
+                  description: Describes the origin of the token
+                  example: System
+                masked_token:
+                  type: string
+                  description: The token value with all but the last characters masked
+                expires_at:
+                  type: [string, 'null']
+                  format: date-time
+                  description: Api token expiration time; null if the token does not expire
+          description: Entity that has permissions to the resources
+          type: object
+        resources:
+          type: array
+          description: A list of resources to which the specifier has access
+          items:
+            type: object
+            properties:
+              resource_id:
+                type: integer
+                description: The unique identifier of resource to which the specifier has access
+              resource_type:
+                type: string
+                description: The type of resource to which the specifier has access
+                enum:
+                  - account
+                  - billing
+                  - organization
+                  - project
+                  - sandbox
+                  - domain
+                  - email_campaign_permission_scope
+              access_level:
+                type: integer
+                enum:
+                  - 1000
+                  - 100
+                  - 50
+                  - 10
+                  - 1
+                description: |-
+                  The higher the value, the more rights the specifier has:
+                  - 1000 is for owner
+                  - 100 is for admin
+                  - 50 is for viewer+
+                  - 10 is for viewer
+                  - 1 is for indeterminate
+        permissions:
+          type: object
+          description: Describes the specifier's permissions to resources
+          properties:
+            can_read:
+              type: boolean
+            can_update:
+              type: boolean
+            can_destroy:
+              type: boolean
+            can_leave:
+              type: boolean
+    NotFoundResponse:
+      title: NotFoundResponse
+      type: object
+      properties:
+        error:
+          type: string
+          description: Error message
+          example: Not Found
+      example:
+        error: Not Found
+    PermissionsDeniedResponse:
+      title: PermissionsDeniedResponse
+      type: object
+      properties:
+        errors:
+          type: string
+          example: Account access forbidden
+      example:
+        errors: Account access forbidden
+    RateLimitExceededResponse:
+      title: RateLimitExceededResponse
+      type: object
+      properties:
+        errors:
+          type: string
+          description: Error message
+          example: Rate limit exceeded
+      example:
+        errors: Rate limit exceeded
+    UnauthenticatedResponse:
+      title: UnauthenticatedResponse
+      type: object
+      properties:
+        error:
+          type: string
+          description: Error message
+          example: Incorrect API token
+      example:
+        error: Incorrect API token
+    BadRequest:
+      title: BadRequestResponse
+      type: object
+      required:
+        - error
+      properties:
+        status:
+          type: integer
+          example: 400
+        error:
+          type: string
+          example: Bad Request
+    ErrorResponse:
+      title: ErrorResponse
+      type: object
+      required:
+        - errors
+      properties:
+        errors:
+          type: string
+          description: Error message
+          example: Unexpected error
+    UnprocessableEntity:
+      title: UnprocessableEntity
+      type: object
+      required:
+        - errors
+      properties:
+        errors:
+          type: object
+          description: Validation errors per attribute. Entire record errors are under `base` key.
+          additionalProperties:
+            type: array
+            items:
+              type: string
+      example:
+        errors:
+          base:
+            - No permissions selected. Please choose at least one.
+    ApiToken:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: API token ID
+        name:
+          type: string
+          description: Token display name
+        last_4_digits:
+          type: string
+          description: Last 4 characters of the token (full token is only shown on create or reset)
+        created_by:
+          type: string
+          description: Name of the user or token that created this token
+        expires_at:
+          type: [string, 'null']
+          format: date-time
+          description: When the token expires (ISO 8601); null if the token does not expire
+        resources:
+          type: array
+          description: Permissions granted to this token
+          items:
+            $ref: '#/components/schemas/ResourcePermission'
+      example:
+        id: 12345
+        name: My API Token
+        last_4_digits: 'x7k9'
+        created_by: user@example.com
+        expires_at: null
+        resources:
+          - resource_type: account
+            resource_id: 3229
+            access_level: 100
+    ApiTokenWithToken:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: API token ID
+        name:
+          type: string
+          description: Token display name
+        last_4_digits:
+          type: string
+          description: Last 4 characters of the token (full token is only shown on create or reset)
+        created_by:
+          type: string
+          description: Name of the user or token that created this token
+        expires_at:
+          type: [string, 'null']
+          format: date-time
+          description: When the token expires (ISO 8601); null if the token does not expire
+        resources:
+          type: array
+          description: Permissions granted to this token
+          items:
+            $ref: '#/components/schemas/ResourcePermission'
+        token:
+          type: string
+          description: Full token value (only returned on create or reset; store securely)
+      example:
+        id: 12345
+        name: My API Token
+        last_4_digits: 'x7k9'
+        created_by: user@example.com
+        expires_at: null
+        resources:
+          - resource_type: account
+            resource_id: 3229
+            access_level: 100
+        token: 'a1b2c3d4e5f6...'
+    ResourcePermission:
+      type: object
+      properties:
+        resource_type:
+          type: string
+          enum:
+            - account
+            - project
+            - sandbox
+            - domain
+          description: Resource type for this permission
+        resource_id:
+          oneOf:
+            - type: integer
+            - type: string
+          description: Resource identifier
+        access_level:
+          type: integer
+          enum: [10, 100]
+          description: 10 = viewer, 100 = admin.
+      example:
+        resource_type: account
+        resource_id: 3229
+        access_level: 100
+    CreateApiTokenRequest:
+      type: object
+      required:
+        - name
+      properties:
+        name:
+          type: string
+          maxLength: 100
+          description: Display name for the token
+        expires_at:
+          type: [string, 'null']
+          format: date-time
+          description: |-
+            When the token expires (ISO 8601 date-time, must be in the future).
+            Must be no more than 5 years in the future.
+            If omitted, the token expires 1 year after creation.
+            Pass null to create a token that never expires.
+            Past or unparseable values are rejected with a 422 error.
+        resources:
+          type: array
+          description: Permissions to assign to the token
+          items:
+            $ref: '#/components/schemas/ResourcePermissionInput'
+      example:
+        name: My API Token
+        expires_at: '2027-06-01T00:00:00Z'
+        resources:
+          - resource_type: account
+            resource_id: 3229
+            access_level: 100
+    ResourcePermissionInput:
+      type: object
+      required:
+        - resource_type
+        - resource_id
+        - access_level
+      properties:
+        resource_type:
+          $ref: '#/components/schemas/ResourceType'
+        resource_id:
+          oneOf:
+            - type: integer
+            - type: string
+        access_level:
+          $ref: '#/components/schemas/AccessLevel'
+      example:
+        resource_type: account
+        resource_id: 3229
+        access_level: 100
+    ResourceType:
+      type: string
+      enum:
+        - account
+        - project
+        - sandbox
+        - domain
+      description: Resource type for API token permissions.
+      example: account
+    AccessLevel:
+      type: integer
+      enum: [10, 100]
+      description: 10 = viewer, 100 = admin.
+      example: 100
+  securitySchemes:
+    HeaderAuth:
+      type: apiKey
+      description: Pass the API token in the Api-Token
+      in: header
+      name: Api-Token
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  responses:
+    UNAUTHENTICATED:
+      description: Returns unauthorized error message. Check your credentials.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/UnauthenticatedResponse'
+          example:
+            error: Incorrect API token
+    PERMISSION_DENIED:
+      description: Returns forbidden error message. Check your permissions.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/PermissionsDeniedResponse'
+          example:
+            errors: Account access forbidden
+    NOT_FOUND:
+      description: Returns not found error message
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/NotFoundResponse'
+          example:
+            error: Not Found
+    LIMIT_EXCEEDED:
+      description: Rate limit exceeded.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/RateLimitExceededResponse'
+          example:
+            errors: Rate limit exceeded
+    UNPROCESSABLE_ENTITY:
+      description: Validation error or other business rule violation
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/UnprocessableEntity'
+  parameters:
+    sub_account_id:
+      description: Unique sub account ID
+      name: sub_account_id
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+        minimum: 1
+        example: 12345
+    organization_id:
+      description: Unique organization ID
+      name: organization_id
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+        minimum: 1
+        example: 1001
+    api_token_id:
+      description: API token ID
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+        example: 12345
