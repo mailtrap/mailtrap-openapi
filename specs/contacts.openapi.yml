@@ -2795,6 +2795,8 @@ paths:
         `conditions` replaces all conditions at once, and `"conditions": []` removes them. Invalid
         conditions are refused with `422` and nothing is saved; the Contact Segments section lists
         the rules.
+
+        The example needs a contact list with the ID `3229`.
       tags:
         - Contact Segments
       x-codeSamples:
