@@ -2439,8 +2439,8 @@ components:
     CONTACT_SEGMENT_INVALID:
       description: |-
         The name or the conditions are invalid, and nothing was saved. Both keys can come in one
-        response. A condition message starts with where the problem is, for example
-        `group 1, condition 2: `. Groups and conditions are numbered from 1.
+        response. A message about one group or condition starts with where it is, for example
+        `group 1: ` or `group 1, condition 2: `. Groups and conditions are numbered from 1.
       content:
         application/json:
           schema:
