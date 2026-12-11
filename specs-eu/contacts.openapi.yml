@@ -2098,11 +2098,15 @@ components:
         group. See the Contact Segments section for the fields, operators and values.
       items:
         type: array
+        minItems: 1
         items:
           $ref: '#/components/schemas/ContactSegmentCondition'
     ContactSegmentCondition:
       title: ContactSegmentCondition
       type: object
+      required:
+        - name
+        - operator
       properties:
         name:
           type: string
