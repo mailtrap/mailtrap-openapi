@@ -1124,7 +1124,7 @@ paths:
       description: |-
         Creates a contact segment from a name and, optionally, its conditions. A segment created
         without `conditions` has none until an update adds them. Invalid conditions are refused
-        with `422` and nothing is saved; the Contact Segments section lists the rules and messages.
+        with `422` and nothing is saved; the Contact Segments section lists the rules.
 
         The example needs a custom text field with the merge tag `company`.
       tags:
@@ -1296,7 +1296,7 @@ paths:
         Updates a contact segment's name, its conditions, or both. A key left out stays as it is.
         `conditions` replaces all conditions at once, and `"conditions": []` removes them. Invalid
         conditions are refused with `422` and nothing is saved; the Contact Segments section lists
-        the rules and messages.
+        the rules.
       tags:
         - Contact Segments
       x-codeSamples:
