@@ -31,6 +31,11 @@ tags:
     x-page-title: Marketing Stats
     x-page-description: Aggregated Email Marketing statistics across campaigns and automations
     description: Retrieve aggregated Email Marketing statistics
+
+  - name: Subscription Topics
+    x-page-title: Subscription Topics
+    x-page-description: List and retrieve the subscription topics campaigns are sent under
+    description: Retrieve subscription topics. Topics are created and managed in the Mailtrap app; the API reads them.
 paths:
   "/api/email_campaigns":
     get:
@@ -209,8 +214,10 @@ paths:
         `domain_id`, and include a template `subject` within `template_attributes`.
 
         Create accepts the same fields as update — pick the audience with
-        `contact_list_ids`/`contact_segment_ids`, set delivery options, and add the design via
-        `template_attributes.body_html`. The campaign is always created in the `draft` state;
+        `contact_list_ids`/`contact_segment_ids`, set delivery options and the
+        `subscription_topic_id`, and add the design via `template_attributes.body_html`. A draft
+        can be saved without a subscription topic, but starting or scheduling it requires one.
+        The campaign is always created in the `draft` state;
         scheduling and starting are separate actions (see the `schedule` and `start` endpoints).
       tags:
         - Email Campaigns
@@ -228,7 +235,7 @@ paths:
         "403":
           $ref: "#/components/responses/PERMISSION_DENIED"
         "422":
-          $ref: "#/components/responses/VALIDATION_ERROR"
+          $ref: "#/components/responses/EMAIL_CAMPAIGN_VALIDATION_ERROR"
         "429":
           $ref: "#/components/responses/RATE_LIMITED"
       x-codeSamples:
@@ -248,7 +255,8 @@ paths:
                   "local_part": "support",
                   "domain": "acme.com"
                 },
-                "template_attributes": { "subject": "Spring is here — 30% off" }
+                "template_attributes": { "subject": "Spring is here — 30% off" },
+                "subscription_topic_id": 42
               }'
         - lang: javascript
           label: Node.js
@@ -267,7 +275,8 @@ paths:
                 local_part: "support",
                 domain: "acme.com"
               },
-              template_attributes: { subject: "Spring is here — 30% off" }
+              template_attributes: { subject: "Spring is here — 30% off" },
+              subscription_topic_id: 42
             });
 
             console.log(`Campaign created: ${created.data.id} (${created.data.current_state})`);
@@ -297,6 +306,7 @@ paths:
                     localPart: 'support',
                     domain: 'acme.com',
                 ),
+                subscriptionTopicId: 42,
             ));
 
             var_dump(ResponseHelper::toArray($response));
@@ -321,7 +331,8 @@ paths:
                     ),
                     template_attributes=mt.CreateEmailCampaignTemplateAttributes(
                         subject="Spring is here — 30% off"
-                    )
+                    ),
+                    subscription_topic_id=42
                 )
             )
 
@@ -344,7 +355,8 @@ paths:
                 local_part: 'support',
                 domain: 'acme.com'
               },
-              template_attributes: { subject: 'Spring is here — 30% off' }
+              template_attributes: { subject: 'Spring is here — 30% off' },
+              subscription_topic_id: 42
             )
 
             puts "Campaign created: #{campaign.id} (#{campaign.current_state})"
@@ -373,7 +385,8 @@ paths:
                 TemplateAttributes = new EmailCampaignTemplateAttributes
                 {
                     Subject = "Spring is here — 30% off"
-                }
+                },
+                SubscriptionTopicId = 42
             };
 
             var campaign = await client.EmailCampaigns().Create(request);
@@ -409,6 +422,7 @@ paths:
                     .templateAttributes(TemplateAttributes.builder()
                         .subject("Spring is here — 30% off")
                         .build())
+                    .subscriptionTopicId(42L)
                     .build());
 
             System.out.println("Campaign created: " + created.getData().getId());
@@ -449,9 +463,10 @@ paths:
             			BodyHTML:  "<h1>Hello {{first_name}}</h1><a href=\"__unsubscribe_url__\">Unsubscribe</a>",
             			MergeTags: []string{"first_name"},
             		},
-            		DeliveryMode:    mailtrap.EmailCampaignDeliveryModeGradual,
-            		DeliveryOptions: &mailtrap.EmailCampaignDeliveryOptions{EmailsPerHour: mailtrap.Ptr(5000)},
-            		ContactListIDs:  []int64{1, 2},
+            		DeliveryMode:        mailtrap.EmailCampaignDeliveryModeGradual,
+            		DeliveryOptions:     &mailtrap.EmailCampaignDeliveryOptions{EmailsPerHour: mailtrap.Ptr(5000)},
+            		ContactListIDs:      []int64{1, 2},
+            		SubscriptionTopicID: 42,
             	})
             	if err != nil {
             		log.Fatal(err)
@@ -595,6 +610,10 @@ paths:
         always edited in place, and only the template sub-fields you provide change (see the
         `template_attributes` schema for the partial-update rules).
 
+        A `domain_id` change that the campaign's subscription topic isn't available on returns
+        `422` and changes nothing; send a `subscription_topic_id` available on the new domain in
+        the same request.
+
         Update accepts the same fields as create, including the audience
         (`contact_list_ids`/`contact_segment_ids`). The typical flow is to create a draft, add its
         design and audience over one or more updates, then schedule or start it via the dedicated
@@ -622,12 +641,12 @@ paths:
         "404":
           $ref: "#/components/responses/NOT_FOUND"
         "422":
-          $ref: "#/components/responses/VALIDATION_ERROR"
+          $ref: "#/components/responses/EMAIL_CAMPAIGN_VALIDATION_ERROR"
         "429":
           $ref: "#/components/responses/RATE_LIMITED"
       x-codeSamples:
         - lang: shell
-          label: "cURL — edit a draft (subject + design)"
+          label: "cURL — edit a draft (subject, design + topic)"
           source: |
             curl -X PATCH "https://mailtrap.io/api/email_campaigns/4567" \
               -H 'Api-Token: YOUR_API_KEY' \
@@ -637,7 +656,8 @@ paths:
                 "template_attributes": {
                   "subject": "New subject",
                   "body_html": "<html><body><h1>Hi {{first_name}}!</h1><p><a href=\"__unsubscribe_url__\">Unsubscribe</a></p></body></html>"
-                }
+                },
+                "subscription_topic_id": 42
               }'
         - lang: javascript
           label: Node.js
@@ -657,7 +677,8 @@ paths:
               delivery_mode: "gradual",
               delivery_options: { emails_per_hour: 1000 },
               contact_list_ids: [55, 56],
-              contact_segment_ids: [12]
+              contact_segment_ids: [12],
+              subscription_topic_id: 42
             });
 
             console.log(`Campaign updated: ${updated.data.name}`);
@@ -688,6 +709,7 @@ paths:
                 ),
                 contactListIds: [55, 56],
                 contactSegmentIds: [12],
+                subscriptionTopicId: 42,
             ));
 
             var_dump(ResponseHelper::toArray($response));
@@ -707,6 +729,7 @@ paths:
                     delivery_options=mt.EmailCampaignDeliveryOptions(emails_per_hour=1000),
                     contact_list_ids=[55, 56],
                     contact_segment_ids=[12],
+                    subscription_topic_id=42,
                     template_attributes=mt.EmailCampaignTemplateAttributes(
                         subject="New subject",
                         body_html=(
@@ -739,7 +762,8 @@ paths:
               delivery_mode: 'gradual',
               delivery_options: { emails_per_hour: 1000 },
               contact_list_ids: [55, 56],
-              contact_segment_ids: [12]
+              contact_segment_ids: [12],
+              subscription_topic_id: 42
             )
 
             puts "Campaign updated: #{campaign.name}"
@@ -766,7 +790,8 @@ paths:
                     MergeTags = ["first_name"]
                 },
                 ContactListIds = [55, 56],
-                ContactSegmentIds = [12]
+                ContactSegmentIds = [12],
+                SubscriptionTopicId = 42
             };
 
             var campaign = await client.EmailCampaign(4567).Update(request);
@@ -803,6 +828,7 @@ paths:
                     .deliveryOptions(DeliveryOptions.builder().emailsPerHour(1000).build())
                     .contactListIds(List.of(55L, 56L))
                     .contactSegmentIds(List.of(12L))
+                    .subscriptionTopicId(42L)
                     .build());
 
             System.out.println("Campaign updated: " + updated.getData().getName());
@@ -834,8 +860,9 @@ paths:
             		TemplateAttributes: &mailtrap.EmailCampaignTemplateAttributes{
             			Subject: "Hi {{first_name}}, March is here",
             		},
-            		ContactListIDs:    mailtrap.Ptr([]int64{3}),
-            		ContactSegmentIDs: mailtrap.Ptr([]int64{}),
+            		ContactListIDs:      mailtrap.Ptr([]int64{3}),
+            		ContactSegmentIDs:   mailtrap.Ptr([]int64{}),
+            		SubscriptionTopicID: 42,
             	})
             	if err != nil {
             		log.Fatal(err)
@@ -982,10 +1009,11 @@ paths:
       summary: Start an email campaign
       description: |-
         Sends a `draft` campaign as soon as possible. Runs full sending validation (the template
-        must have a `body_html` design, the audience and verified sending domain must be set,
-        billing within limits); on failure the request returns `422` and the campaign stays a
-        `draft`. The campaign must be in the `draft` state — starting from any other state returns
-        `422`.
+        must have a `body_html` design, the audience, verified sending domain and subscription
+        topic must be set, billing within limits); on failure the request returns `422` and the
+        campaign stays a `draft`. The subscription topic must not be deleted and must be available
+        on the campaign's sending domain. The campaign must be in the `draft` state — starting from
+        any other state returns `422`.
 
         Sending does not begin right away: the campaign content is reviewed first. The response
         shows the campaign `scheduled`, with `current_state_metadata.scheduled_at` about five
@@ -1121,11 +1149,12 @@ paths:
       summary: Schedule an email campaign
       description: |-
         Schedules a `draft` campaign to start sending at a future time. Runs full sending validation
-        (the template must have a `body_html` design, the audience and verified sending domain must
-        be set, billing within limits); on failure the request returns `422` and the campaign stays
-        a `draft`. The campaign must be in the `draft` state — scheduling from any other state
-        returns `422`. After scheduling, the time is reported back in
-        `current_state_metadata.scheduled_at`.
+        (the template must have a `body_html` design, the audience, verified sending domain and
+        subscription topic must be set, billing within limits); on failure the request returns
+        `422` and the campaign stays a `draft`. The subscription topic must not be deleted and must
+        be available on the campaign's sending domain. The campaign must be in the `draft` state —
+        scheduling from any other state returns `422`. After scheduling, the time is reported back
+        in `current_state_metadata.scheduled_at`.
 
         The time must be at least 5 minutes ahead: the campaign content is reviewed after
         scheduling. If the review holds the campaign, it moves to `under_review` and keeps its
@@ -2071,6 +2100,311 @@ paths:
             	fmt.Printf("delivered %d (%.2f), opened %d (%.2f), clicked %d (%.2f)\n",
             		stats.DeliveryCount, stats.DeliveryRate, stats.OpenCount, stats.OpenRate, stats.ClickCount, stats.ClickRate)
             }
+  "/api/subscription_topics":
+    get:
+      operationId: getSubscriptionTopics
+      summary: Get a list of subscription topics
+      description: |-
+        Returns a paginated list of the account's subscription topics, ordered by `id`. Deleted
+        topics are left out; get one by ID to resolve a deleted topic a campaign still has.
+
+        Pagination is page-token based, as for campaigns. Use the `token` query parameter together
+        with the `token`, `next_token`, and `prev_token` values returned in the `pagination` object
+        to navigate between pages.
+
+        Topics are created and managed in the Mailtrap app. Pass a topic's `id` as
+        `subscription_topic_id` when you create or update a campaign.
+      tags:
+        - Subscription Topics
+      parameters:
+        - $ref: "#/components/parameters/token"
+        - $ref: "#/components/parameters/per_page"
+      responses:
+        "200":
+          $ref: "#/components/responses/SubscriptionTopicsResponse"
+        "401":
+          $ref: "#/components/responses/UNAUTHENTICATED"
+        "403":
+          $ref: "#/components/responses/PERMISSION_DENIED"
+        "422":
+          description: The `token` is too large to paginate with — its offset overflows a 64-bit integer.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - errors
+                properties:
+                  errors:
+                    type: string
+              example:
+                errors: token is out of range
+        "429":
+          $ref: "#/components/responses/RATE_LIMITED"
+      x-codeSamples:
+        - lang: shell
+          label: "cURL"
+          source: |
+            curl -X GET "https://mailtrap.io/api/subscription_topics?per_page=50&token=1" \
+              -H "Api-Token: $MAILTRAP_API_KEY"
+        - lang: javascript
+          label: Node.js
+          source: |
+            import { MailtrapClient } from "mailtrap";
+
+            const client = new MailtrapClient({ token: process.env.MAILTRAP_API_KEY });
+
+            const list = await client.subscriptionTopics.getList({ per_page: 50, token: 1 });
+
+            console.log(`Topics: ${list.data.length}`, list.pagination);
+        - lang: php
+          label: PHP
+          source: |
+            <?php
+            use Mailtrap\Config;
+            use Mailtrap\MailtrapGeneralClient;
+            use Mailtrap\Helper\ResponseHelper;
+
+            $config = new Config($_ENV['MAILTRAP_API_KEY']);
+            $subscriptionTopics = (new MailtrapGeneralClient($config))->subscriptionTopics();
+
+            $response = $subscriptionTopics->getSubscriptionTopics(perPage: 50, token: 1);
+
+            var_dump(ResponseHelper::toArray($response));
+        - lang: python
+          label: Python
+          source: |
+            import os
+
+            import mailtrap as mt
+
+            client = mt.MailtrapClient(token=os.environ["MAILTRAP_API_KEY"])
+            subscription_topics = client.subscription_topics_api.subscription_topics
+
+            page = subscription_topics.get_list(mt.SubscriptionTopicListParams(per_page=50, token=1))
+
+            print(page.data, page.pagination)
+        - lang: ruby
+          label: Ruby
+          source: |
+            require 'mailtrap'
+
+            client = Mailtrap::Client.new(api_key: ENV['MAILTRAP_API_KEY'])
+            subscription_topics = Mailtrap::SubscriptionTopicsAPI.new(client)
+
+            list = subscription_topics.list(per_page: 50, token: 1)
+
+            puts list.data.map(&:name)
+            puts list.pagination
+        - lang: csharp
+          label: .NET
+          source: |
+            using Mailtrap;
+            using Mailtrap.SubscriptionTopics.Models;
+
+            using var mailtrapFactory = new MailtrapClientFactory(Environment.GetEnvironmentVariable("MAILTRAP_API_KEY"));
+            var client = mailtrapFactory.CreateClient();
+
+            var page = await client
+                .SubscriptionTopics()
+                .GetAll(new SubscriptionTopicListFilter { PerPage = 50, Token = 1 });
+
+            Console.WriteLine($"Topics: {page.Data.Count}");
+        - lang: java
+          label: Java
+          source: |
+            import io.mailtrap.api.subscriptiontopics.SubscriptionTopicListFilter;
+            import io.mailtrap.config.MailtrapConfig;
+            import io.mailtrap.factory.MailtrapClientFactory;
+
+            var config = new MailtrapConfig.Builder()
+                .token(System.getenv("MAILTRAP_API_KEY"))
+                .build();
+
+            var client = MailtrapClientFactory.createMailtrapClient(config);
+            var subscriptionTopics = client.marketingApi().subscriptionTopics();
+
+            var page = subscriptionTopics.getSubscriptionTopics(
+                SubscriptionTopicListFilter.builder()
+                    .perPage(50)
+                    .token(1)
+                    .build());
+
+            System.out.println(page.getData());
+        - lang: go
+          label: Go
+          source: |
+            package main
+
+            import (
+            	"context"
+            	"fmt"
+            	"log"
+            	"os"
+
+            	"github.com/mailtrap/mailtrap-go"
+            )
+
+            func main() {
+            	client, err := mailtrap.NewClient(os.Getenv("MAILTRAP_API_TOKEN"))
+            	if err != nil {
+            		log.Fatal(err)
+            	}
+
+            	page, _, err := client.SubscriptionTopics.List(context.Background(), &mailtrap.SubscriptionTopicListOptions{
+            		PerPage: 50,
+            		Token:   1,
+            	})
+            	if err != nil {
+            		log.Fatal(err)
+            	}
+
+            	for _, topic := range page.Data {
+            		fmt.Printf("%d %s\n", topic.ID, topic.Name)
+            	}
+
+            	// To walk every page instead of one, use the iterator, which follows
+            	// pagination.next_token for you:
+            	//
+            	//	for topic, err := range client.SubscriptionTopics.All(context.Background(), nil) {
+            	//		if err != nil {
+            	//			log.Fatal(err)
+            	//		}
+            	//		fmt.Println(topic.Name)
+            	//	}
+            }
+  "/api/subscription_topics/{subscription_topic_id}":
+    get:
+      operationId: getSubscriptionTopic
+      summary: Get a subscription topic by ID
+      description: |-
+        Returns a single subscription topic. A deleted topic is returned too, with `deleted_at`
+        set: a campaign keeps its topic after the topic is deleted, so the `subscription_topic_id`
+        of any campaign resolves here.
+      tags:
+        - Subscription Topics
+      parameters:
+        - $ref: "#/components/parameters/subscription_topic_id"
+      responses:
+        "200":
+          $ref: "#/components/responses/SubscriptionTopicResponse"
+        "401":
+          $ref: "#/components/responses/UNAUTHENTICATED"
+        "403":
+          $ref: "#/components/responses/PERMISSION_DENIED"
+        "404":
+          $ref: "#/components/responses/SUBSCRIPTION_TOPIC_NOT_FOUND"
+        "429":
+          $ref: "#/components/responses/RATE_LIMITED"
+      x-codeSamples:
+        - lang: shell
+          label: "cURL"
+          source: |
+            curl -X GET "https://mailtrap.io/api/subscription_topics/42" \
+              -H "Api-Token: $MAILTRAP_API_KEY"
+        - lang: javascript
+          label: Node.js
+          source: |
+            import { MailtrapClient } from "mailtrap";
+
+            const client = new MailtrapClient({ token: process.env.MAILTRAP_API_KEY });
+
+            const topic = await client.subscriptionTopics.get(42);
+
+            console.log(`${topic.data.name}, deleted at: ${topic.data.deleted_at}`);
+        - lang: php
+          label: PHP
+          source: |
+            <?php
+            use Mailtrap\Config;
+            use Mailtrap\MailtrapGeneralClient;
+            use Mailtrap\Helper\ResponseHelper;
+
+            $config = new Config($_ENV['MAILTRAP_API_KEY']);
+            $subscriptionTopics = (new MailtrapGeneralClient($config))->subscriptionTopics();
+
+            $response = $subscriptionTopics->getSubscriptionTopic(42);
+
+            var_dump(ResponseHelper::toArray($response));
+        - lang: python
+          label: Python
+          source: |
+            import os
+
+            import mailtrap as mt
+
+            client = mt.MailtrapClient(token=os.environ["MAILTRAP_API_KEY"])
+            subscription_topics = client.subscription_topics_api.subscription_topics
+
+            topic = subscription_topics.get_by_id(42)
+
+            print(f"{topic.name}, deleted at: {topic.deleted_at}")
+        - lang: ruby
+          label: Ruby
+          source: |
+            require 'mailtrap'
+
+            client = Mailtrap::Client.new(api_key: ENV['MAILTRAP_API_KEY'])
+            subscription_topics = Mailtrap::SubscriptionTopicsAPI.new(client)
+
+            topic = subscription_topics.get(42)
+
+            puts "#{topic.name}, deleted at: #{topic.deleted_at}"
+        - lang: csharp
+          label: .NET
+          source: |
+            using Mailtrap;
+
+            using var mailtrapFactory = new MailtrapClientFactory(Environment.GetEnvironmentVariable("MAILTRAP_API_KEY"));
+            var client = mailtrapFactory.CreateClient();
+
+            var topic = await client.SubscriptionTopic(42).GetDetails();
+
+            Console.WriteLine($"{topic.Name}, deleted at: {topic.DeletedAt}");
+        - lang: java
+          label: Java
+          source: |
+            import io.mailtrap.config.MailtrapConfig;
+            import io.mailtrap.factory.MailtrapClientFactory;
+
+            var config = new MailtrapConfig.Builder()
+                .token(System.getenv("MAILTRAP_API_KEY"))
+                .build();
+
+            var client = MailtrapClientFactory.createMailtrapClient(config);
+            var subscriptionTopics = client.marketingApi().subscriptionTopics();
+
+            var topic = subscriptionTopics.getSubscriptionTopic(42L);
+
+            System.out.println(topic.getData());
+        - lang: go
+          label: Go
+          source: |
+            package main
+
+            import (
+            	"context"
+            	"fmt"
+            	"log"
+            	"os"
+
+            	"github.com/mailtrap/mailtrap-go"
+            )
+
+            func main() {
+            	client, err := mailtrap.NewClient(os.Getenv("MAILTRAP_API_TOKEN"))
+            	if err != nil {
+            		log.Fatal(err)
+            	}
+
+            	// A deleted topic is returned too, with DeletedAt set.
+            	topic, _, err := client.SubscriptionTopics.Get(context.Background(), 42)
+            	if err != nil {
+            		log.Fatal(err)
+            	}
+
+            	fmt.Printf("topic %d %q, deleted: %t\n", topic.ID, topic.Name, topic.DeletedAt != nil)
+            }
 components:
   securitySchemes:
     HeaderAuth:
@@ -2093,6 +2427,16 @@ components:
         format: int64
         minimum: 1
         example: 4567
+    subscription_topic_id:
+      name: subscription_topic_id
+      description: Unique identifier of the subscription topic
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+        minimum: 1
+        example: 42
     token:
       name: token
       description: Page number to retrieve (page-token pagination). Defaults to `1`.
@@ -2105,7 +2449,7 @@ components:
         example: 1
     per_page:
       name: per_page
-      description: Number of campaigns per page. Defaults to `50`, maximum `100`.
+      description: Number of results per page. Defaults to `50`, maximum `100`.
       in: query
       required: false
       schema:
@@ -2293,6 +2637,15 @@ components:
             type: integer
             format: int64
           example: [12]
+        subscription_topic_id:
+          type: integer
+          format: int64
+          description: |-
+            ID of the subscription topic the campaign is sent under, as returned by the Subscription
+            Topics endpoints. The topic must not be deleted and must be available on the campaign's
+            sending domain. A draft can be saved without a topic, but starting or scheduling it
+            requires one. A topic can be changed but not removed: `null` returns `422`.
+          example: 42
     EmailCampaignCreateRequest:
       description: Campaign attributes. `name`, `domain_id`, `from_local_part` and a template `subject` are required.
       allOf:
@@ -2519,6 +2872,14 @@ components:
             emails_per_hour:
               type: [integer, "null"]
               example: 1000
+        subscription_topic_id:
+          type: [integer, "null"]
+          format: int64
+          description: |-
+            ID of the campaign's subscription topic, or `null` when the campaign has none. Get the
+            topic by ID from the Subscription Topics endpoints, which also return a topic deleted
+            after the campaign got it.
+          example: 42
         template:
           type: object
           description: |-
@@ -2673,6 +3034,53 @@ components:
           type: integer
           description: Delivered plus bounced messages.
           example: 1250
+    SubscriptionTopic:
+      type: object
+      description: A subscription topic, the category a campaign is sent under.
+      required:
+        - id
+        - name
+        - description
+        - domain_id
+        - deleted_at
+        - created_at
+        - updated_at
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 42
+        name:
+          type: string
+          maxLength: 255
+          description: Topic name, unique (case-insensitive) among the account's topics that aren't deleted.
+          example: Product updates
+        description:
+          type: [string, "null"]
+          maxLength: 500
+          description: Topic description. `null` when the topic has none.
+          example: New features and improvements
+        domain_id:
+          type: [integer, "null"]
+          format: int64
+          description: |-
+            ID of the sending domain the topic is limited to, as returned by the Sending Domains
+            endpoints. `null` means every sending domain of the account, including domains added
+            later.
+          example: 4321
+        deleted_at:
+          type: [string, "null"]
+          format: date-time
+          description: When the topic was deleted, or `null`. Only get-by-ID returns deleted topics.
+          example: null
+        created_at:
+          type: string
+          format: date-time
+          example: "2026-11-02T10:15:00.000Z"
+        updated_at:
+          type: string
+          format: date-time
+          example: "2026-11-02T10:15:00.000Z"
     Pagination:
       type: object
       description: Page-token pagination metadata.
@@ -2819,6 +3227,80 @@ components:
             properties:
               data:
                 $ref: "#/components/schemas/MarketingStats"
+    SubscriptionTopicsResponse:
+      description: A paginated list of subscription topics.
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - data
+              - pagination
+            properties:
+              data:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SubscriptionTopic"
+              pagination:
+                $ref: "#/components/schemas/Pagination"
+          example:
+            data:
+              - id: 42
+                name: Product updates
+                description: New features and improvements
+                deleted_at: null
+                created_at: "2026-11-02T10:15:00.000Z"
+                updated_at: "2026-11-02T10:15:00.000Z"
+                domain_id: null
+              - id: 43
+                name: Webinars
+                description: null
+                deleted_at: null
+                created_at: "2026-11-03T08:30:00.000Z"
+                updated_at: "2026-11-03T08:30:00.000Z"
+                domain_id: 4321
+            pagination:
+              token: 1
+              prev_token: null
+              next_token: null
+              first_url: "https://mailtrap.io/api/subscription_topics?per_page=50&token=1"
+              prev_url: null
+              current_url: "https://mailtrap.io/api/subscription_topics?per_page=50&token=1"
+              next_url: null
+    SubscriptionTopicResponse:
+      description: A single subscription topic.
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - data
+            properties:
+              data:
+                $ref: "#/components/schemas/SubscriptionTopic"
+          examples:
+            domain_topic:
+              summary: A topic limited to one sending domain
+              value:
+                data:
+                  id: 43
+                  name: Webinars
+                  description: null
+                  deleted_at: null
+                  created_at: "2026-11-03T08:30:00.000Z"
+                  updated_at: "2026-11-03T08:30:00.000Z"
+                  domain_id: 4321
+            deleted_topic:
+              summary: A deleted topic
+              value:
+                data:
+                  id: 44
+                  name: Spring promotions
+                  description: Seasonal offers
+                  deleted_at: "2026-11-20T16:45:00.000Z"
+                  created_at: "2026-11-01T09:00:00.000Z"
+                  updated_at: "2026-11-20T16:45:00.000Z"
+                  domain_id: null
     MARKETING_STATS_BAD_REQUEST:
       description: |-
         A date is missing or invalid, a sending domain ID is not in the account, or a source is
@@ -2862,12 +3344,59 @@ components:
         application/json:
           schema:
             $ref: "#/components/schemas/NotFoundResponse"
+    SUBSCRIPTION_TOPIC_NOT_FOUND:
+      description: The requested subscription topic was not found.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/NotFoundResponse"
     VALIDATION_ERROR:
       description: The request was rejected due to validation errors.
       content:
         application/json:
           schema:
             $ref: "#/components/schemas/ValidationErrorResponse"
+    EMAIL_CAMPAIGN_VALIDATION_ERROR:
+      description: The request was rejected due to validation errors; nothing was saved.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ValidationErrorResponse"
+          examples:
+            missing_fields:
+              summary: Required fields are missing
+              value:
+                errors:
+                  name:
+                    - can't be blank
+                  from_local_part:
+                    - can't be blank
+                  template.subject:
+                    - can't be blank
+            subscription_topic_null:
+              summary: The subscription topic is sent as null
+              value:
+                errors:
+                  subscription_topic_id:
+                    - can't be blank
+            subscription_topic_not_found:
+              summary: The subscription topic doesn't exist in the account
+              value:
+                errors:
+                  subscription_topic_id:
+                    - does not exist
+            subscription_topic_deleted:
+              summary: The subscription topic is deleted
+              value:
+                errors:
+                  subscription_topic_id:
+                    - is deleted
+            subscription_topic_unavailable:
+              summary: The subscription topic isn't available on the campaign's sending domain
+              value:
+                errors:
+                  subscription_topic_id:
+                    - is not available for the selected domain
     ACTION_VALIDATION_ERROR:
       description: The lifecycle action was rejected — the campaign was in a state that does not allow the action.
       content:
@@ -2896,6 +3425,12 @@ components:
                 errors:
                   base:
                     - Your account has no company information. Add it in the account settings ("Company Information" tab) before sending.
+            subscription_topic_missing:
+              summary: The campaign has no subscription topic
+              value:
+                errors:
+                  base:
+                    - Campaign subscription topic can't be blank
     RATE_LIMITED:
       description: |-
         Too many requests. The public API is rate limited to 150 requests per 10 seconds per
