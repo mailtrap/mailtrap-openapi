@@ -35,7 +35,7 @@ tags:
   - name: Subscription Topics
     x-page-title: Subscription Topics
     x-page-description: List and retrieve the subscription topics campaigns are sent under
-    description: Retrieve subscription topics. Topics are created and managed in the Mailtrap app; the API reads them.
+    description: Retrieve subscription topics. Topics are created and managed in the Mailtrap app.
 paths:
   "/api/email_campaigns":
     get:
@@ -215,9 +215,8 @@ paths:
 
         Create accepts the same fields as update — pick the audience with
         `contact_list_ids`/`contact_segment_ids`, set delivery options and the
-        `subscription_topic_id`, and add the design via `template_attributes.body_html`. A draft
-        can be saved without a subscription topic, but starting or scheduling it requires one.
-        The campaign is always created in the `draft` state;
+        `subscription_topic_id`, and add the design via `template_attributes.body_html`. The
+        campaign is always created in the `draft` state;
         scheduling and starting are separate actions (see the `schedule` and `start` endpoints).
       tags:
         - Email Campaigns
@@ -2108,12 +2107,11 @@ paths:
         Returns a paginated list of the account's subscription topics, ordered by `id`. Deleted
         topics are left out; get one by ID to resolve a deleted topic a campaign still has.
 
-        Pagination is page-token based, as for campaigns. Use the `token` query parameter together
-        with the `token`, `next_token`, and `prev_token` values returned in the `pagination` object
-        to navigate between pages.
+        Pagination is page-token based. Use the `token` query parameter together with the
+        `token`, `next_token`, and `prev_token` values returned in the `pagination` object to
+        navigate between pages.
 
-        Topics are created and managed in the Mailtrap app. Pass a topic's `id` as
-        `subscription_topic_id` when you create or update a campaign.
+        Pass a topic's `id` as `subscription_topic_id` when you create or update a campaign.
       tags:
         - Subscription Topics
       parameters:
@@ -2397,7 +2395,6 @@ paths:
             		log.Fatal(err)
             	}
 
-            	// A deleted topic is returned too, with DeletedAt set.
             	topic, _, err := client.SubscriptionTopics.Get(context.Background(), 42)
             	if err != nil {
             		log.Fatal(err)
@@ -2875,10 +2872,7 @@ components:
         subscription_topic_id:
           type: [integer, "null"]
           format: int64
-          description: |-
-            ID of the campaign's subscription topic, or `null` when the campaign has none. Get the
-            topic by ID from the Subscription Topics endpoints, which also return a topic deleted
-            after the campaign got it.
+          description: ID of the campaign's subscription topic, or `null` when the campaign has none.
           example: 42
         template:
           type: object
@@ -3071,7 +3065,7 @@ components:
         deleted_at:
           type: [string, "null"]
           format: date-time
-          description: When the topic was deleted, or `null`. Only get-by-ID returns deleted topics.
+          description: When the topic was deleted, or `null`.
           example: null
         created_at:
           type: string
