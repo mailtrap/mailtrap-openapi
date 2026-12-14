@@ -1,0 +1,39 @@
+README.md
+  s_10283f368a61f9::t_7fecc59dcb93bc 24-30
+specs/account-management.openapi.yml
+  s_10283f368a61f9::t_58a6d8de3e068d 18-26,58,244,406,539,783,926,1051,1276,1403,1533,1693,1910,2045,2236
+specs/contacts.openapi.yml
+  s_10283f368a61f9::t_a4fd7f30129a23 18-26,143,237,471,651,815,933,1102,1269,1409,1590,1724,1850,1996,2107,2237,2344,2469,2655,2770,2926
+specs/email-campaigns.openapi.yml
+  s_10283f368a61f9::t_d4ed1bd5756526 18-26,72,234,483,630,876,1015,1161,1333,1467,1600,1741,1914
+specs/email-sending-bulk.openapi.yml
+  s_10283f368a61f9::t_d6c6af39f54a2b 21-29,65,301
+specs/email-sending-transactional.openapi.yml
+  s_10283f368a61f9::t_d6dac86988302c 21-29,66,275
+specs/email-sending.openapi.yml
+  s_10283f368a61f9::t_9ffe10f87daa85 21-29,93,295,439,606,746,851,1036,1101,1223,1320,1552,1649,1804,1870,1923,1949,2087,2242,2390,2537,2690,2849,2983,3317,3460,3604,3823
+specs/inbound.openapi.yml
+  s_10283f368a61f9::t_4f5fc462ce4b8e 25-33,104,197,307,403,519,610,728,894,999,1120,1232,1386,1491,1611,1766,1914,2094,2269,2465,2561,2683,2890,3022,3203
+specs/sandbox-sending.openapi.yml
+  s_10283f368a61f9::t_fc9b317652d423 21-29,47,304
+specs/sandbox.openapi.yml
+  s_10283f368a61f9::t_f05e43c2e2e2a1 18-26,84,259,432,605,764,948,1129,1323,1486,1643,1818,1962,2106,2250,2396,2590,2848,3100,3298,3523,3745,3958,4121,4326,4514,4735,4941,5099,5292,5479
+specs/templates.openapi.yml
+  s_10283f368a61f9::t_636edc1124efeb 18-26,58,181,407,541,722,876,1050,1270,1415,1617
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "90cf6a95c5598dabd4dba3e3bf58a78fa70bc6e0",
+  "prompts": {},
+  "sessions": {
+    "s_10283f368a61f9": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "66a836e2-1b6f-427b-bf8e-0b5c799e8e6b",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Volodymyr Pihol <volodymyr.pihol@railsware.com>"
+    }
+  }
+}

@@ -1,0 +1,25 @@
+scripts/build-eu-specs.mjs
+  s_8b0fad115609df::t_666c0f5e423b5c 14-15
+README.md
+  s_8b0fad115609df::t_a27ddfb3dfd22f 27-29
+specs-eu/email-sending.openapi.yml
+  s_8b0fad115609df::t_c9aad03828776e 1690,1696,1702,1708,1714,1720
+specs-eu/inbound.openapi.yml
+  s_8b0fad115609df::t_0ac650cecd5a91 278,337,527,872,874,972,974,999,1033,1463,1583,1948,1955,2035
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "2bbc665b6c44d61afcd6f622b99ca9e4ce7902c7",
+  "prompts": {},
+  "sessions": {
+    "s_8b0fad115609df": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3f0c2775-9ddf-43e9-9be5-4d88529fb106",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Volodymyr Pihol <volodymyr.pihol@railsware.com>"
+    }
+  }
+}
