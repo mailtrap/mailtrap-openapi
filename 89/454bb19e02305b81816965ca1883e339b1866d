@@ -1,0 +1,25 @@
+specs-eu/email-campaigns.openapi.yml
+  s_d4f1c224f370af::t_f9a3b712273733 38,93-94,531-533,535,1068,1261
+specs/email-campaigns.openapi.yml
+  s_d4f1c224f370af::t_52e5ebf5c765ee 2875
+  s_d4f1c224f370af::t_79de19794d81d2 38
+  s_d4f1c224f370af::t_7e432855e62b74 218-219
+  s_d4f1c224f370af::t_5d6cbbc82bca75 3068
+  s_d4f1c224f370af::t_dbf5b1ef9c2f3c 2110-2112,2114
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "89454bb19e02305b81816965ca1883e339b1866d",
+  "prompts": {},
+  "sessions": {
+    "s_d4f1c224f370af": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a56fb34e-69e5-4965-90d4-d0849431ca87",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Maciej Walusiak <maciej.walusiak@railsware.com>"
+    }
+  }
+}
