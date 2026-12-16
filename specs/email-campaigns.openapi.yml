@@ -61,18 +61,7 @@ paths:
         "403":
           $ref: "#/components/responses/PERMISSION_DENIED"
         "422":
-          description: The `token` is too large to paginate with — its offset overflows a 64-bit integer.
-          content:
-            application/json:
-              schema:
-                type: object
-                required:
-                  - errors
-                properties:
-                  errors:
-                    type: string
-              example:
-                errors: token is out of range
+          $ref: "#/components/responses/TOKEN_OUT_OF_RANGE"
         "429":
           $ref: "#/components/responses/RATE_LIMITED"
       x-codeSamples:
@@ -2125,18 +2114,7 @@ paths:
         "403":
           $ref: "#/components/responses/PERMISSION_DENIED"
         "422":
-          description: The `token` is too large to paginate with — its offset overflows a 64-bit integer.
-          content:
-            application/json:
-              schema:
-                type: object
-                required:
-                  - errors
-                properties:
-                  errors:
-                    type: string
-              example:
-                errors: token is out of range
+          $ref: "#/components/responses/TOKEN_OUT_OF_RANGE"
         "429":
           $ref: "#/components/responses/RATE_LIMITED"
       x-codeSamples:
@@ -3344,6 +3322,19 @@ components:
         application/json:
           schema:
             $ref: "#/components/schemas/NotFoundResponse"
+    TOKEN_OUT_OF_RANGE:
+      description: The `token` is too large to paginate with — its offset overflows a 64-bit integer.
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - errors
+            properties:
+              errors:
+                type: string
+          example:
+            errors: token is out of range
     VALIDATION_ERROR:
       description: The request was rejected due to validation errors.
       content:
