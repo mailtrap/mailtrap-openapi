@@ -32,9 +32,10 @@ tags:
 
       Deleting a contact that had a campaign or automation email delivered to it in the current
       billing cycle doesn't remove it right away. The contact is kept as Deleted: it still counts
-      toward your contacts limit, and it is deleted permanently when the billing cycle ends. Other
-      contacts are deleted permanently at once. The delete answer says which happened: `200` with
-      the contact when it is kept as Deleted, `204` when it is deleted permanently.
+      toward your contacts limit, and it is deleted permanently when the billing cycle ends. That
+      is the cycle of your contacts limit, which is monthly also on yearly plans. Other contacts
+      are deleted permanently at once. The delete answer says which happened: `200` with the
+      contact when it is kept as Deleted, `204` when it is deleted permanently.
 
       A Deleted contact has the `status` `deleted`, with `deleted_at` and `permanent_deletion_at`.
       `GET /api/contacts/{contact_identifier}` still returns it, `GET /api/contacts` lists it only
