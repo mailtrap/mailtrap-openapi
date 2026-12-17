@@ -25,7 +25,27 @@ tags:
     x-parent: contacts
     x-page-title: Contacts
     x-page-description: Manage individual contacts
-    description: Manage contacts
+    description: |-
+      Manage contacts.
+
+      ### Deleted contacts
+
+      Deleting a contact that had a campaign or automation email delivered to it in the current
+      billing cycle doesn't remove it right away. The contact is kept as Deleted: it still counts
+      toward your contacts limit, and it is deleted permanently when the billing cycle ends. That
+      is the cycle of your contacts limit, which is monthly also on yearly plans. Other contacts
+      are deleted permanently at once. The delete response says which happened: `200` with the
+      contact when it is kept as Deleted, `204` when it is deleted permanently.
+
+      A Deleted contact has the `status` `deleted`, with `deleted_at` and `permanent_deletion_at`.
+      `GET /api/contacts/{contact_identifier}` still returns it, `GET /api/contacts` lists it only
+      with `status=deleted`, and exports leave it out.
+
+      A Deleted contact can't be updated by its ID (`422`), and creating a contact event for it
+      gets `404`. To restore it, add its email again: `POST /api/contacts`,
+      `PATCH /api/contacts/{contact_identifier}` with its email as `contact_identifier`, or an
+      import. That brings back the same contact, with its ID, fields and lists, and it still counts
+      once toward the contacts limit.
 
   - name: Contact Lists
     x-parent: contacts
@@ -231,7 +251,8 @@ paths:
       operationId: getContacts
       summary: Get a list of contacts
       description: |-
-        Returns a paginated list of the account's contacts.
+        Returns a paginated list of the account's contacts. Deleted contacts are left out unless
+        `status` is `deleted` (see Deleted contacts in the Contacts section).
 
         Pagination is cursor based. Every response carries a `pagination` object; pass its
         `next_token` value back as the `token` query parameter to fetch the next page, and stop
@@ -271,13 +292,15 @@ paths:
           in: query
           required: false
           description: |-
-            Return only contacts with this subscription status. Matches the `status` field of the
-            returned contact.
+            Return only contacts with this status. Matches the `status` field of the returned
+            contact. `deleted` returns only Deleted contacts; `subscribed` and `unsubscribed` never
+            return them.
           schema:
             type: string
             enum:
               - subscribed
               - unsubscribed
+              - deleted
             example: subscribed
         - name: email
           in: query
@@ -322,6 +345,10 @@ paths:
 
             # The subscribed contacts of a segment
             curl -X GET 'https://mailtrap.io/api/contacts?segment_id=12&status=subscribed' \
+              -H 'Authorization: Bearer YOUR_API_KEY'
+
+            # The Deleted contacts
+            curl -X GET 'https://mailtrap.io/api/contacts?status=deleted' \
               -H 'Authorization: Bearer YOUR_API_KEY'
 
             # Fetch the next page using the cursor from the previous response
@@ -387,7 +414,7 @@ paths:
                   value:
                     errors:
                       status:
-                        - 'must be one of: subscribed, unsubscribed'
+                        - 'must be one of: subscribed, unsubscribed, deleted'
                 invalid_segment_id:
                   summary: segment_id is not an integer
                   value:
@@ -415,7 +442,13 @@ paths:
     post:
       operationId: createContact
       summary: Create a new Contact
-      description: Create a new contact
+      description: |-
+        Create a new contact.
+
+        With the email of a Deleted contact, the request brings that contact back instead: the
+        response is `201` with its `id`, fields and lists, and the request's fields and lists added
+        on top. Its subscription stays as it was, and it still counts once toward the contacts
+        limit. See Deleted contacts in the Contacts section.
       tags:
         - Contacts
       x-codeSamples:
@@ -646,7 +679,11 @@ paths:
           $ref: '#/components/responses/LIMIT_EXCEEDED'
   '/api/contacts/{contact_identifier}':
     get:
-      description: Get contact using UUID or email (URL encoded)
+      description: |-
+        Get contact using UUID or email (URL encoded).
+
+        A Deleted contact is returned too, with the `status` `deleted`, `deleted_at` and
+        `permanent_deletion_at`. See Deleted contacts in the Contacts section.
       operationId: getContact
       summary: Get contact
       tags:
@@ -828,7 +865,13 @@ paths:
         '429':
           $ref: '#/components/responses/LIMIT_EXCEEDED'
     patch:
-      description: Update contact using UUID or email (URL encoded)
+      description: |-
+        Update contact using UUID or email (URL encoded).
+
+        With the email of a Deleted contact as `contact_identifier`, the request brings that
+        contact back with its fields and lists, the change applied on top, and `action` is
+        `updated`. With the UUID of a Deleted contact, the request is refused with `422`. See
+        Deleted contacts in the Contacts section.
       operationId: updateContact
       x-codeSamples:
         - lang: shell
@@ -973,25 +1016,42 @@ paths:
         '403':
           $ref: '#/components/responses/PERMISSION_DENIED'
         '422':
-          description: Returns validation errors.
+          description: |-
+            Returns validation errors. A Deleted contact updated by its UUID gets
+            `contact is deleted` under `base`.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/UnprocessableEntity'
-              example:
-                errors:
-                  email:
-                    - - is invalid
-                  base:
-                    - - 'same list_ids 1, 2 and 3 are specified both as included and excluded'
-                  birthdate:
-                    - - is invalid
-                  list_id_included:
-                    - - contains invalid data
+              examples:
+                invalid_values:
+                  summary: Invalid values
+                  value:
+                    errors:
+                      email:
+                        - is invalid
+                      base:
+                        - 'same list_ids 1, 2 and 3 are specified both as included and excluded'
+                      birthdate:
+                        - is invalid
+                      list_id_included:
+                        - contains invalid data
+                deleted_contact:
+                  summary: The UUID is of a Deleted contact
+                  value:
+                    errors:
+                      base:
+                        - contact is deleted
         '429':
           $ref: '#/components/responses/LIMIT_EXCEEDED'
     delete:
-      description: Delete contact using UUID or email (URL encoded)
+      description: |-
+        Delete contact using UUID or email (URL encoded).
+
+        A contact that had a campaign or automation email delivered to it in the current billing
+        cycle is kept as Deleted until the cycle ends, and the response is `200` with the contact.
+        Any other contact is deleted permanently, and the response is `204`. See Deleted contacts in
+        the Contacts section.
       operationId: deleteContact
       x-codeSamples:
         - lang: shell
@@ -1084,8 +1144,32 @@ paths:
       tags:
         - Contacts
       responses:
+        '200':
+          description: |-
+            The contact is kept as Deleted until the billing cycle ends. Deleting a Deleted contact
+            again gives the same response and changes nothing.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Contact_2'
+              example:
+                data:
+                  id: 018dd5e3-f6d2-7c00-8f9b-e5c3f2d8a132
+                  email: john.smith@example.com
+                  created_at: 1742820600230
+                  updated_at: 1742820600230
+                  list_ids:
+                    - 1
+                    - 2
+                    - 3
+                  status: deleted
+                  deleted_at: 1742997912345
+                  permanent_deletion_at: 1744450200000
+                  fields:
+                    first_name: John
+                    last_name: Smith
         '204':
-          description: Contact successfully deleted
+          description: The contact was deleted permanently.
         '401':
           $ref: '#/components/responses/UNAUTHENTICATED'
         '403':
@@ -1251,7 +1335,13 @@ paths:
         '403':
           $ref: '#/components/responses/PERMISSION_DENIED'
         '404':
-          $ref: '#/components/responses/NOT_FOUND'
+          description: No contact for the given identifier, or the contact is Deleted.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotFoundResponse'
+              example:
+                error: Not Found
         '422':
           description: Returns validation errors.
           content:
@@ -1261,12 +1351,12 @@ paths:
               example:
                 errors:
                   name:
-                    - - must be a string
-                      - is too long
+                    - must be a string
+                    - is too long
                   params:
-                    - - must be a hash
-                      - key 'foo' is too long
-                      - value for 'bar' is too long
+                    - must be a hash
+                    - key 'foo' is too long
+                    - value for 'bar' is too long
         '429':
           $ref: '#/components/responses/LIMIT_EXCEEDED'
     parameters:
@@ -1578,7 +1668,10 @@ paths:
       - $ref: '#/components/parameters/export_id'
   '/api/contacts/imports':
     post:
-      description: 'Import contacts in bulk with support for custom fields and list management. Existing contacts with matching email addresses will be updated automatically. You can import up to 50,000 contacts per request. The import process runs asynchronously - use the returned import ID to check the status and results.'
+      description: |-
+        Import contacts in bulk with support for custom fields and list management. Existing contacts with matching email addresses will be updated automatically. You can import up to 50,000 contacts per request. The import process runs asynchronously - use the returned import ID to check the status and results.
+
+        The email of a Deleted contact brings that contact back with its fields and lists, the imported values on top, and counts in `updated_contacts_count`. See Deleted contacts in the Contacts section.
       operationId: importContacts
       summary: Import contacts
       tags:
@@ -1737,25 +1830,34 @@ paths:
         '403':
           $ref: '#/components/responses/PERMISSION_DENIED'
         '422':
-          description: Returns validation errors.
+          description: |-
+            Returns validation errors. `contacts limit reached` under `base` means the contacts
+            limit has no room for the contacts in the request. Deleted contacts count toward the
+            limit until the billing cycle ends.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ContactImportErrors'
-              example:
-                errors:
-                  - email: test@example.com
+              examples:
+                invalid_contact:
+                  summary: A contact in the request is invalid
+                  value:
                     errors:
-                      base:
-                        - contacts limit reached
-                        - cannot import more than 50000 contacts at once
-                      email:
-                        - is invalid
-                        - top level domain is too short
-                      fields:
-                        - 'contains invalid values: invalid_field'
-                      field_merge_tag:
-                        - is invalid
+                      - email: test@example.com
+                        errors:
+                          email:
+                            - is invalid
+                            - top level domain is too short
+                          fields:
+                            - 'contains invalid values: invalid_field'
+                          field_merge_tag:
+                            - is invalid
+                contacts_limit_reached:
+                  summary: The contacts limit has no room for the contacts in the request
+                  value:
+                    errors:
+                      - base:
+                          - contacts limit reached
   '/api/contacts/imports/{import_id}':
     get:
       description: Get Contact Import
@@ -3873,6 +3975,14 @@ components:
           items:
             type: object
             properties:
+              base:
+                type: array
+                description: Errors of the whole request, given in place of `email` and `errors`.
+                items:
+                  type: string
+                examples:
+                  - contacts limit reached
+                  - cannot import more than 50000 contacts at once
               email:
                 type: string
                 example: test@example.com
@@ -3884,7 +3994,6 @@ components:
                     items:
                       type: string
                     examples:
-                      - contacts limit reached
                       - 'same list_ids {id} are specified both as included and excluded'
                   email:
                     type: array
@@ -3987,9 +4096,11 @@ components:
           enum:
             - subscribed
             - unsubscribed
+            - deleted
           description: |-
             The status of the contact:
-              - "subscribed" if its email was NOT in the suppression list
+              - "deleted" if the contact is Deleted (see Deleted contacts in the Contacts section)
+              - otherwise "subscribed" if its email was NOT in the suppression list
               - "unsubscribed" otherwise
         created_at:
           type: integer
@@ -3999,6 +4110,16 @@ components:
           type: integer
           format: timestampMillis
           description: Last update time as a Unix timestamp in milliseconds.
+        deleted_at:
+          type: integer
+          format: timestampMillis
+          description: Deletion time as a Unix timestamp in milliseconds. Only on a Deleted contact.
+        permanent_deletion_at:
+          type: integer
+          format: timestampMillis
+          description: |-
+            When the billing cycle ends and the contact is deleted permanently, as a Unix timestamp
+            in milliseconds. Only on a Deleted contact.
     ContactSegment:
       title: ContactSegment
       type: object
