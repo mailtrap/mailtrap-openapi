@@ -1,0 +1,53 @@
+specs-eu/email-campaigns.openapi.yml
+  s_d4f1c224f370af::t_3c65e5cd2327fc 34-38,92-95,113,133-134,171-174,202,207,217-218,259-263,298-303,524-599,622-631,644,832-840,1067-1074,1229-1275,1422-1495,1539-1544,1551-1591,1620-1625
+specs/email-campaigns.openapi.yml
+  s_d4f1c224f370af::t_a8a98e1ab98652 613-616
+  s_d4f1c224f370af::t_459803aae06f32 680-681
+  s_d4f1c224f370af::t_75775b917f46fb 831
+  s_d4f1c224f370af::t_ac1eed5970799e 2452
+  s_d4f1c224f370af::t_23ab4d20843fd2 3037-3083
+  s_d4f1c224f370af::t_4d2f5903bef744 2875-2882
+  s_d4f1c224f370af::t_4bd28f9219f71d 793-794
+  s_d4f1c224f370af::t_c0c00fe8dcc58d 3230-3303
+  s_d4f1c224f370af::t_cc5322e573d40c 3347-3352,3359-3399
+  s_d4f1c224f370af::t_ec32adf9aa500e 388-389
+  s_d4f1c224f370af::t_cbff8e8d985e96 644,649,659-660
+  s_d4f1c224f370af::t_cdf3e82016c05a 1152-1157
+  s_d4f1c224f370af::t_f26cbfce5d0896 765-766
+  s_d4f1c224f370af::t_45731695a783fa 358-359
+  s_d4f1c224f370af::t_7b4666d6fe00c7 2103-2407
+  s_d4f1c224f370af::t_0a5b72713c111c 3428-3433
+  s_d4f1c224f370af::t_60bccaf7f30add 238
+  s_d4f1c224f370af::t_b244a4a7713424 309
+  s_d4f1c224f370af::t_f26c5bd358c4ec 2640-2648
+  s_d4f1c224f370af::t_9e03b3f0330d4c 1012-1016
+  s_d4f1c224f370af::t_e54b2c760977da 217-220
+  s_d4f1c224f370af::t_172c2e87f30bf0 712
+  s_d4f1c224f370af::t_a15519b1e5f51f 278-279
+  s_d4f1c224f370af::t_dc5ac166adac8b 466-468
+  s_d4f1c224f370af::t_3b20d364c6c3f3 469
+  s_d4f1c224f370af::t_66a6ee852ca3ca 425
+  s_d4f1c224f370af::t_af0459491af6e3 258-259
+  s_d4f1c224f370af::t_76ad0542e8337a 865
+  s_d4f1c224f370af::t_5f62b65bd2ea89 863-864
+  s_d4f1c224f370af::t_f9758e9de2d3b2 732
+  s_d4f1c224f370af::t_ea3dfa13a5d565 34-38
+  s_d4f1c224f370af::t_efa8432cade6c5 334-335
+  s_d4f1c224f370af::t_6ee0bf474c1540 2430-2439
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "5426a1fa43d229aac0d74eb4e69cc2e49f023ad3",
+  "prompts": {},
+  "sessions": {
+    "s_d4f1c224f370af": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a56fb34e-69e5-4965-90d4-d0849431ca87",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Maciej Walusiak <maciej.walusiak@railsware.com>"
+    }
+  }
+}
