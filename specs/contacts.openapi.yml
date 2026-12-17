@@ -250,7 +250,8 @@ paths:
       operationId: getContacts
       summary: Get a list of contacts
       description: |-
-        Returns a paginated list of the account's contacts.
+        Returns a paginated list of the account's contacts. Deleted contacts are left out unless
+        `status` is `deleted` (see Deleted contacts in the Contacts section).
 
         Pagination is cursor based. Every response carries a `pagination` object; pass its
         `next_token` value back as the `token` query parameter to fetch the next page, and stop
@@ -290,13 +291,15 @@ paths:
           in: query
           required: false
           description: |-
-            Return only contacts with this subscription status. Matches the `status` field of the
-            returned contact.
+            Return only contacts with this status. Matches the `status` field of the returned
+            contact. `deleted` returns only Deleted contacts; `subscribed` and `unsubscribed` never
+            return them.
           schema:
             type: string
             enum:
               - subscribed
               - unsubscribed
+              - deleted
             example: subscribed
         - name: email
           in: query
@@ -341,6 +344,10 @@ paths:
 
             # The subscribed contacts of a segment
             curl -X GET 'https://mailtrap.io/api/contacts?segment_id=12&status=subscribed' \
+              -H 'Authorization: Bearer YOUR_API_KEY'
+
+            # The Deleted contacts
+            curl -X GET 'https://mailtrap.io/api/contacts?status=deleted' \
               -H 'Authorization: Bearer YOUR_API_KEY'
 
             # Fetch the next page using the cursor from the previous response
@@ -406,7 +413,7 @@ paths:
                   value:
                     errors:
                       status:
-                        - 'must be one of: subscribed, unsubscribed'
+                        - 'must be one of: subscribed, unsubscribed, deleted'
                 invalid_segment_id:
                   summary: segment_id is not an integer
                   value:
