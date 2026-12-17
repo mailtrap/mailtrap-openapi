@@ -1334,7 +1334,13 @@ paths:
         '403':
           $ref: '#/components/responses/PERMISSION_DENIED'
         '404':
-          $ref: '#/components/responses/NOT_FOUND'
+          description: No contact for the given identifier, or the contact is Deleted.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotFoundResponse'
+              example:
+                error: Not Found
         '422':
           description: Returns validation errors.
           content:
