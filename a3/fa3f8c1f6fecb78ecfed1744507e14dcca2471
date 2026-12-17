@@ -1,0 +1,19 @@
+specs-eu/contacts.openapi.yml
+  s_5673b47d6e6e80::t_010bb32b3dbfb7 2166-2168,2170-2171,2173-2174
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "a3fa3f8c1f6fecb78ecfed1744507e14dcca2471",
+  "prompts": {},
+  "sessions": {
+    "s_5673b47d6e6e80": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "f7b3d830-bf5d-4cb0-a007-5e737561828c",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "Alex Shchyhol <oleksandr.shchyhol@railsware.com>"
+    }
+  }
+}
