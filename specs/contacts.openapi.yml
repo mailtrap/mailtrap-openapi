@@ -1014,7 +1014,13 @@ paths:
         '429':
           $ref: '#/components/responses/LIMIT_EXCEEDED'
     delete:
-      description: Delete contact using UUID or email (URL encoded)
+      description: |-
+        Delete contact using UUID or email (URL encoded).
+
+        A contact that had a campaign or automation email delivered to it in the current billing
+        cycle is kept as Deleted until the cycle ends, and the answer is `200` with the contact.
+        Any other contact is deleted permanently, and the answer is `204`. See Deleted contacts in
+        the Contacts section.
       operationId: deleteContact
       x-codeSamples:
         - lang: shell
@@ -1107,8 +1113,32 @@ paths:
       tags:
         - Contacts
       responses:
+        '200':
+          description: |-
+            The contact is kept as Deleted until the billing cycle ends. Deleting a Deleted contact
+            again gives the same answer and changes nothing.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Contact_2'
+              example:
+                data:
+                  id: 018dd5e3-f6d2-7c00-8f9b-e5c3f2d8a132
+                  email: john.smith@example.com
+                  created_at: 1742820600230
+                  updated_at: 1742820600230
+                  list_ids:
+                    - 1
+                    - 2
+                    - 3
+                  status: deleted
+                  deleted_at: 1742997912345
+                  permanent_deletion_at: 1744450200000
+                  fields:
+                    first_name: John
+                    last_name: Smith
         '204':
-          description: Contact successfully deleted
+          description: The contact was deleted permanently.
         '401':
           $ref: '#/components/responses/UNAUTHENTICATED'
         '403':
