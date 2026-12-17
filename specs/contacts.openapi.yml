@@ -25,7 +25,26 @@ tags:
     x-parent: contacts
     x-page-title: Contacts
     x-page-description: Manage individual contacts
-    description: Manage contacts
+    description: |-
+      Manage contacts.
+
+      ### Deleted contacts
+
+      Deleting a contact that had a campaign or automation email delivered to it in the current
+      billing cycle doesn't remove it right away. The contact is kept as Deleted: it still counts
+      toward your contacts limit, and it is deleted permanently when the billing cycle ends. Other
+      contacts are deleted permanently at once. The delete answer says which happened: `200` with
+      the contact when it is kept as Deleted, `204` when it is deleted permanently.
+
+      A Deleted contact has the `status` `deleted`, with `deleted_at` and `permanent_deletion_at`.
+      `GET /api/contacts/{contact_identifier}` still returns it, `GET /api/contacts` lists it only
+      with `status=deleted`, and exports leave it out.
+
+      A Deleted contact can't be updated by its ID (`422`), and creating a contact event for it
+      gets `404`. To restore it, add its email again: `POST /api/contacts`,
+      `PATCH /api/contacts/{contact_identifier}` with the email, or an import. That brings back the
+      same contact, with its ID, fields and lists, and it still counts once toward the contacts
+      limit.
 
   - name: Contact Lists
     x-parent: contacts
@@ -646,7 +665,11 @@ paths:
           $ref: '#/components/responses/LIMIT_EXCEEDED'
   '/api/contacts/{contact_identifier}':
     get:
-      description: Get contact using UUID or email (URL encoded)
+      description: |-
+        Get contact using UUID or email (URL encoded).
+
+        A Deleted contact is returned too, with the `status` `deleted`, `deleted_at` and
+        `permanent_deletion_at`. See Deleted contacts in the Contacts section.
       operationId: getContact
       summary: Get contact
       tags:
@@ -3987,9 +4010,11 @@ components:
           enum:
             - subscribed
             - unsubscribed
+            - deleted
           description: |-
             The status of the contact:
-              - "subscribed" if its email was NOT in the suppression list
+              - "deleted" if the contact is Deleted (see Deleted contacts in the Contacts section)
+              - otherwise "subscribed" if its email was NOT in the suppression list
               - "unsubscribed" otherwise
         created_at:
           type: integer
@@ -3999,6 +4024,16 @@ components:
           type: integer
           format: timestampMillis
           description: Last update time as a Unix timestamp in milliseconds.
+        deleted_at:
+          type: integer
+          format: timestampMillis
+          description: Deletion time as a Unix timestamp in milliseconds. Only on a Deleted contact.
+        permanent_deletion_at:
+          type: integer
+          format: timestampMillis
+          description: |-
+            When the billing cycle ends and the contact is deleted permanently, as a Unix timestamp
+            in milliseconds. Only on a Deleted contact.
     ContactSegment:
       title: ContactSegment
       type: object
