@@ -34,7 +34,7 @@ tags:
       billing cycle doesn't remove it right away. The contact is kept as Deleted: it still counts
       toward your contacts limit, and it is deleted permanently when the billing cycle ends. That
       is the cycle of your contacts limit, which is monthly also on yearly plans. Other contacts
-      are deleted permanently at once. The delete answer says which happened: `200` with the
+      are deleted permanently at once. The delete response says which happened: `200` with the
       contact when it is kept as Deleted, `204` when it is deleted permanently.
 
       A Deleted contact has the `status` `deleted`, with `deleted_at` and `permanent_deletion_at`.
@@ -446,7 +446,7 @@ paths:
         Create a new contact.
 
         With the email of a Deleted contact, the request brings that contact back instead: the
-        answer is `201` with its `id`, fields and lists, and the request's fields and lists added
+        response is `201` with its `id`, fields and lists, and the request's fields and lists added
         on top. Its subscription stays as it was, and it still counts once toward the contacts
         limit. See Deleted contacts in the Contacts section.
       tags:
@@ -611,8 +611,8 @@ paths:
         Delete contact using UUID or email (URL encoded).
 
         A contact that had a campaign or automation email delivered to it in the current billing
-        cycle is kept as Deleted until the cycle ends, and the answer is `200` with the contact.
-        Any other contact is deleted permanently, and the answer is `204`. See Deleted contacts in
+        cycle is kept as Deleted until the cycle ends, and the response is `200` with the contact.
+        Any other contact is deleted permanently, and the response is `204`. See Deleted contacts in
         the Contacts section.
       operationId: deleteContact
       x-codeSamples:
@@ -628,7 +628,7 @@ paths:
         '200':
           description: |-
             The contact is kept as Deleted until the billing cycle ends. Deleting a Deleted contact
-            again gives the same answer and changes nothing.
+            again gives the same response and changes nothing.
           content:
             application/json:
               schema:
