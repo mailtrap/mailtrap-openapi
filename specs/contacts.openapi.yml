@@ -1831,20 +1831,26 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ContactImportErrors'
-              example:
-                errors:
-                  - email: test@example.com
+              examples:
+                invalid_contact:
+                  summary: A contact in the request is invalid
+                  value:
                     errors:
-                      base:
-                        - contacts limit reached
-                        - cannot import more than 50000 contacts at once
-                      email:
-                        - is invalid
-                        - top level domain is too short
-                      fields:
-                        - 'contains invalid values: invalid_field'
-                      field_merge_tag:
-                        - is invalid
+                      - email: test@example.com
+                        errors:
+                          email:
+                            - is invalid
+                            - top level domain is too short
+                          fields:
+                            - 'contains invalid values: invalid_field'
+                          field_merge_tag:
+                            - is invalid
+                contacts_limit_reached:
+                  summary: The contacts limit has no room for the contacts in the request
+                  value:
+                    errors:
+                      - base:
+                          - contacts limit reached
   '/api/contacts/imports/{import_id}':
     get:
       description: Get Contact Import
@@ -3962,6 +3968,14 @@ components:
           items:
             type: object
             properties:
+              base:
+                type: array
+                description: Errors of the whole request, given in place of `email` and `errors`.
+                items:
+                  type: string
+                examples:
+                  - contacts limit reached
+                  - cannot import more than 50000 contacts at once
               email:
                 type: string
                 example: test@example.com
@@ -3973,7 +3987,6 @@ components:
                     items:
                       type: string
                     examples:
-                      - contacts limit reached
                       - 'same list_ids {id} are specified both as included and excluded'
                   email:
                     type: array
