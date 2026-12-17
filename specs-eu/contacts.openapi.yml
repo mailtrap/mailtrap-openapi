@@ -42,9 +42,9 @@ tags:
 
       A Deleted contact can't be updated by its ID (`422`), and creating a contact event for it
       gets `404`. To restore it, add its email again: `POST /api/contacts`,
-      `PATCH /api/contacts/{contact_identifier}` with the email, or an import. That brings back the
-      same contact, with its ID, fields and lists, and it still counts once toward the contacts
-      limit.
+      `PATCH /api/contacts/{contact_identifier}` with its email as `contact_identifier`, or an
+      import. That brings back the same contact, with its ID, fields and lists, and it still counts
+      once toward the contacts limit.
 
   - name: Contact Lists
     x-parent: contacts
@@ -544,10 +544,10 @@ paths:
       description: |-
         Update contact using UUID or email (URL encoded).
 
-        With the email of a Deleted contact, the request brings that contact back with its fields
-        and lists, the change applied on top, and `action` is `updated`. With the UUID of a
-        Deleted contact, the request is refused with `422`. See Deleted contacts in the Contacts
-        section.
+        With the email of a Deleted contact as `contact_identifier`, the request brings that
+        contact back with its fields and lists, the change applied on top, and `action` is
+        `updated`. With the UUID of a Deleted contact, the request is refused with `422`. See
+        Deleted contacts in the Contacts section.
       operationId: updateContact
       x-codeSamples:
         - lang: shell
