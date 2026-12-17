@@ -590,13 +590,13 @@ paths:
                   value:
                     errors:
                       email:
-                        - - is invalid
+                        - is invalid
                       base:
-                        - - 'same list_ids 1, 2 and 3 are specified both as included and excluded'
+                        - 'same list_ids 1, 2 and 3 are specified both as included and excluded'
                       birthdate:
-                        - - is invalid
+                        - is invalid
                       list_id_included:
-                        - - contains invalid data
+                        - contains invalid data
                 deleted_contact:
                   summary: The UUID is of a Deleted contact
                   value:
@@ -715,12 +715,12 @@ paths:
               example:
                 errors:
                   name:
-                    - - must be a string
-                      - is too long
+                    - must be a string
+                    - is too long
                   params:
-                    - - must be a hash
-                      - key 'foo' is too long
-                      - value for 'bar' is too long
+                    - must be a hash
+                    - key 'foo' is too long
+                    - value for 'bar' is too long
         '429':
           $ref: '#/components/responses/LIMIT_EXCEEDED'
     parameters:
