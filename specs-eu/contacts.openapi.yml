@@ -441,7 +441,13 @@ paths:
     post:
       operationId: createContact
       summary: Create a new Contact
-      description: Create a new contact
+      description: |-
+        Create a new contact.
+
+        With the email of a Deleted contact, the request brings that contact back instead: the
+        answer is `201` with its `id`, fields and lists, and the request's fields and lists added
+        on top. Its subscription stays as it was, and it still counts once toward the contacts
+        limit. See Deleted contacts in the Contacts section.
       tags:
         - Contacts
       x-codeSamples:
@@ -535,7 +541,13 @@ paths:
         '429':
           $ref: '#/components/responses/LIMIT_EXCEEDED'
     patch:
-      description: Update contact using UUID or email (URL encoded)
+      description: |-
+        Update contact using UUID or email (URL encoded).
+
+        With the email of a Deleted contact, the request brings that contact back with its fields
+        and lists, the change applied on top, and `action` is `updated`. With the UUID of a
+        Deleted contact, the request is refused with `422`. See Deleted contacts in the Contacts
+        section.
       operationId: updateContact
       x-codeSamples:
         - lang: shell
@@ -565,21 +577,32 @@ paths:
         '403':
           $ref: '#/components/responses/PERMISSION_DENIED'
         '422':
-          description: Returns validation errors.
+          description: |-
+            Returns validation errors. A Deleted contact updated by its UUID gets
+            `contact is deleted` under `base`.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/UnprocessableEntity'
-              example:
-                errors:
-                  email:
-                    - - is invalid
-                  base:
-                    - - 'same list_ids 1, 2 and 3 are specified both as included and excluded'
-                  birthdate:
-                    - - is invalid
-                  list_id_included:
-                    - - contains invalid data
+              examples:
+                invalid_values:
+                  summary: Invalid values
+                  value:
+                    errors:
+                      email:
+                        - - is invalid
+                      base:
+                        - - 'same list_ids 1, 2 and 3 are specified both as included and excluded'
+                      birthdate:
+                        - - is invalid
+                      list_id_included:
+                        - - contains invalid data
+                deleted_contact:
+                  summary: The UUID is of a Deleted contact
+                  value:
+                    errors:
+                      base:
+                        - contact is deleted
         '429':
           $ref: '#/components/responses/LIMIT_EXCEEDED'
     delete:
@@ -793,7 +816,10 @@ paths:
       - $ref: '#/components/parameters/export_id'
   '/api/contacts/imports':
     post:
-      description: 'Import contacts in bulk with support for custom fields and list management. Existing contacts with matching email addresses will be updated automatically. You can import up to 50,000 contacts per request. The import process runs asynchronously - use the returned import ID to check the status and results.'
+      description: |-
+        Import contacts in bulk with support for custom fields and list management. Existing contacts with matching email addresses will be updated automatically. You can import up to 50,000 contacts per request. The import process runs asynchronously - use the returned import ID to check the status and results.
+
+        The email of a Deleted contact brings that contact back with its fields and lists, the imported values on top, and counts in `updated_contacts_count`. See Deleted contacts in the Contacts section.
       operationId: importContacts
       summary: Import contacts
       tags:
@@ -826,7 +852,10 @@ paths:
         '403':
           $ref: '#/components/responses/PERMISSION_DENIED'
         '422':
-          description: Returns validation errors.
+          description: |-
+            Returns validation errors. `contacts limit reached` under `base` means the contacts
+            limit has no room for the contacts in the request. Deleted contacts count toward the
+            limit until the billing cycle ends.
           content:
             application/json:
               schema:
