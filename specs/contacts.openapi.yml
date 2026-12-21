@@ -235,8 +235,10 @@ paths:
 
         Pagination is cursor based. Every response carries a `pagination` object; pass its
         `next_token` value back as the `token` query parameter to fetch the next page, and stop
-        when `next_token` is `null`. Cursors cannot be walked backwards, so `prev_token` and
-        `prev_url` are always `null`. No total count is returned.
+        when `next_token` is `null`. A full page always gets a `next_token`, so when the number of
+        contacts is a multiple of `per_page`, the last request returns an empty `data`. Cursors
+        cannot be walked backwards, so `prev_token` and `prev_url` are always `null`. No total
+        count is returned.
 
         {% hint style="info" %}
         Filter values are validated rather than ignored. An unknown `status`, a non-integer
@@ -4162,7 +4164,9 @@ components:
           example: null
         next_token:
           type: [string, 'null']
-          description: Cursor for the next page, or `null` once the last page has been reached.
+          description: |-
+            Cursor for the next page, or `null` when a page comes back with fewer contacts than
+            `per_page`. A full page always gets a cursor, so the page after it can be empty.
           example: WzE3NDI5MDY5OTkxMjMsIjAxOGRkNWUzLWY2ZDItN2MwMC04ZjliLTAwMDAwMDAwMDAwMiJd
         first_url:
           type: string
