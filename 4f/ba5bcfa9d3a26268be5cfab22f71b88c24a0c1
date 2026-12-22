@@ -1,0 +1,21 @@
+specs-eu/inbound.openapi.yml
+  s_85fcd51dc8b17e::t_e136509d9aec66 371-376,1507-1508
+specs/inbound.openapi.yml
+  s_85fcd51dc8b17e::t_d3192ab35bd110 852-857,3402-3403
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "4fba5bcfa9d3a26268be5cfab22f71b88c24a0c1",
+  "prompts": {},
+  "sessions": {
+    "s_85fcd51dc8b17e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e3c2677d-647f-4ffd-a461-fb3c2c9cef5b",
+        "model": "claude-opus-5-6"
+      },
+      "human_author": "Alex Shchyhol <oleksandr.shchyhol@railsware.com>"
+    }
+  }
+}
