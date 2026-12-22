@@ -849,6 +849,12 @@ paths:
                     errors:
                       domain_id:
                         - does not exist
+                domain_not_verified:
+                  summary: Domain is not verified
+                  value:
+                    errors:
+                      domain_id:
+                        - is not verified
                 domain_taken:
                   summary: Domain already attached to another inbox
                   value:
@@ -3390,7 +3396,7 @@ components:
         domain_id:
           type: integer
           description: |
-            ID of one of the account's custom sending domains. Attaches the
+            ID of one of the account's verified custom sending domains. Attaches the
             inbox to that domain, creating a catch-all inbox that receives mail
             for any address on it. Omit to create a standard Mailtrap-hosted
             inbox. A domain can be attached to only one inbox; an unknown or
